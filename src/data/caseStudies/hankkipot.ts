@@ -18,7 +18,7 @@ export const hankkipotCaseStudy: CaseStudyContent = {
           label: '만남 인증 상태 흐름',
           paragraphs: [
             '한끼팟은 같은 대학의 학생들이 함께 식사할 사람을 모집하고,\n실제 만남까지 인증하는 서비스입니다.',
-            '저는 GPS 장소 인증과 QR 만남 인증, 위치 정보 처리를 담당하고,\n인증 결과가 신청자별 Match 완료로 이어지며 모든 완료 대상 Match가 종료된 경우\nPost 완료와 등록자 환급 흐름으로 연결되도록 구성했습니다.',
+            '저는 GPS 장소 인증과 QR 만남 인증, 위치 정보 처리를 담당하고,\n인증 결과가 신청자별 Match 완료와 환급으로 이어지는 흐름 및\nPost 전체 완료 판단과 등록자 환급의 연결을 구현했습니다. 최종 완료 차단 제외 정책은 팀원이 후속 보완했습니다.',
             '특히 여러 신청자가 하나의 Post에 참여하는 그룹 매칭에서 등록자의 장소 인증 상태가\n모든 Match에 일관되게 반영되어야 하는 문제와, 하나의 QR을 공유하면서도 완료 상태는 신청자별로 분리해야 하는 문제를 중심으로 작업했습니다.',
           ],
           scope: ['서버 기준 GPS 인증', 'Post 단위 QR', '신청자별 Match 완료 연결', 'Post 완료 및 등록자 환급 흐름 연결'],
@@ -78,7 +78,7 @@ export const hankkipotCaseStudy: CaseStudyContent = {
               id: 'qr-completion-unit',
               label: 'QR 공유 / 완료 단위',
               title: 'QR은 Post 단위로 공유하고, 신청자 완료와 책임비 환급은 Match 단위로 구분해야 했습니다.',
-              text: '하나의 QR을 여러 신청자가 함께 사용하더라도, QR 스캔 결과는 해당 신청자의 Match에만 반영되어야 했습니다.\n또한 한 신청자의 완료가 전체 Post 완료로 이어지지 않도록, 같은 Post의 완료 대상 Match가 모두 종료된 시점을 전체 모임의 완료 시점으로 판단해야 했습니다.',
+              text: '하나의 QR을 여러 신청자가 함께 사용하더라도, QR 스캔 결과는 해당 신청자의 Match에만 반영되어야 했습니다.\n또한 한 신청자의 완료가 전체 Post 완료로 이어지지 않도록, 같은 Post의 활성 Match 상태와 완료 차단 제외 조건을 별도로 확인해 전체 모임의 완료 여부를 판단해야 했습니다.',
               hierarchy: {
                 parent: 'Post',
                 items: [
@@ -233,7 +233,7 @@ export const hankkipotCaseStudy: CaseStudyContent = {
           type: 'prose',
           paragraphs: [
             'QR 조회와 스캔, 신청자별 완료 처리를 구현하고, 그룹 매칭 대응 과정에서 Match 중심 QR 구조를 Post 단위 공통 QR로 전환했습니다.',
-            '또한 신청자별 Match 완료와 Post 완료 처리를 분리해 현재 흐름으로 정리했습니다.',
+            '또한 신청자별 Match 단건 완료와 Post 전체 완료 판단을 분리해 연결했습니다. 아래 최종 흐름의 신청자 노쇼 예정 건 제외 정책은 팀원이 후속 보완한 내용입니다.',
           ],
         },
         {
@@ -296,12 +296,12 @@ export const hankkipotCaseStudy: CaseStudyContent = {
             {
               id: 'post-completion',
               label: 'Post 최종 완료',
-              title: '남은 완료 대상 Match가 없을 때만 Post를 최종 완료했습니다.',
-              text: '신청자의 Match를 완료한 뒤, 같은 Post에 아직 완료되지 않은 대상 Match가 남아 있는지 확인했습니다.\n완료 대상 Match가 남아 있으면 Post 상태를 유지하고, 더 이상 남아 있지 않을 때만 Post를 최종 완료했습니다.\n이후 등록자 책임비 환급과 채팅방 비활성화 예약으로 후속 처리를 이어갔습니다.',
+              title: '완료를 차단하는 활성 Match가 없을 때만 Post를 최종 완료합니다.',
+              text: '신청자의 Match 단건 완료 후 같은 Post의 나머지 활성 Match 상태를 확인합니다.\n최종 정책에서는 MATCHED 상태이면서 신청자 노쇼 예정(GUEST_NO_SHOW)인 건은 완료 차단에서 제외하고, 이의제기(DISPUTED) 상태는 차단 대상으로 유지합니다.\n그 외 활성 Match의 상태를 확인해 완료 차단 대상이 없을 때 Post를 완료하고, 등록자 책임비 환급과 채팅방 비활성화 예약으로 이어집니다. 단건 완료 흐름과 Post 완료 연결은 제가 구현했고, 최종 제외 정책은 팀원이 후속 보완했습니다.',
               flow: [
                 { title: 'Match 완료', text: '해당 신청자의 Match 완료' },
-                { title: '남은 Match 확인', text: '같은 Post의 미완료 Match 확인' },
-                { title: 'Post 최종 완료', text: '남은 대상이 없을 때 완료', tone: 'primary' },
+                { title: '남은 Match 확인', text: '같은 Post의 완료 차단 Match 확인' },
+                { title: 'Post 최종 완료', text: '완료 차단 대상이 없을 때 완료', tone: 'primary' },
                 { title: '등록자 책임비 환급', text: 'Post 완료 후 등록자 환급' },
                 { title: '채팅방 비활성화 예약', text: 'Post 완료 후 비활성화 예약' },
               ],
@@ -310,11 +310,11 @@ export const hankkipotCaseStudy: CaseStudyContent = {
                 items: [
                   {
                     label: 'Post 유지',
-                    text: '완료되지 않은 대상 Match가 남아 있으면 Post 상태를 유지합니다.',
+                    text: 'DISPUTED 또는 그 외 완료를 차단하는 활성 Match가 남아 있으면 Post 상태를 유지합니다.',
                   },
                   {
                     label: 'Post 완료',
-                    text: '남은 완료 대상 Match가 없을 때만 Post를 최종 완료하고, \n등록자 책임비 환급으로 이어집니다.',
+                    text: 'MATCHED이면서 GUEST_NO_SHOW인 건은 차단에서 제외하고,\n나머지 활성 Match에 완료 차단 대상이 없으면 Post 완료와 등록자 환급으로 이어집니다.',
                     tone: 'primary',
                   },
                 ],
@@ -355,7 +355,7 @@ export const hankkipotCaseStudy: CaseStudyContent = {
                     title: 'Post 단위',
                     rows: [
                       { label: '01 Post 조회', text: 'Post를 비관락으로 조회' },
-                      { label: '02 남은 Match 확인', text: '같은 Post에 남아 있는 완료 대상 Match를 확인' },
+                      { label: '02 남은 Match 확인', text: '같은 Post의 활성 Match 상태와 완료 차단 제외 조건을 확인' },
                       { label: '03 완료 상태 확인', text: 'Post가 이미 완료됐는지 확인' },
                       { label: '04 등록자 정산', text: '최신 정산 이력을 확인하고, 이미 환급됐다면 생략한 뒤\n필요한 경우 등록자 책임비를 환급' },
                     ],

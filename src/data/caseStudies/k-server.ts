@@ -217,9 +217,9 @@ export const kServerCaseStudy: CaseStudyContent = {
               text: '검증은 로컬 단일 Spring Boot 인스턴스와 로컬 MySQL, Redis 환경에서 수행했습니다.',
               supportCards: [
                 {
-                  title: '동일 사용자 주문 100건을 동시에 요청해 성공·실패 건수와 최종 잔액을 확인했습니다.',
+                  title: '100 VU 환경에서 동일 사용자 주문 100건을 요청해 성공·실패 건수와 최종 잔액을 확인했습니다.',
                   target: '검증 대상 · 사용자별 Redis 분산락 + DB 비관락이 적용된 주문 전체 경로',
-                  text: '동일 사용자의 주문 100건을 동시에 요청했고, 3건 성공, 97건 실패, 최종 포인트 0P를 확인했습니다.',
+                  text: 'k6의 100 VU·100회 요청 시나리오로 동일 사용자 주문을 요청했고, 3건 성공, 97건 실패, 최종 포인트 0P를 확인했습니다. 실패 응답 97건의 락 획득 실패와 잔액 부족은 별도로 구분하지 못했습니다.',
                   image: {
                     src: '/k-server-images/distributed-lock-order-result-display.png',
                     alt: 'k6 동일 사용자 주문 동시성 검증 결과',
@@ -227,7 +227,7 @@ export const kServerCaseStudy: CaseStudyContent = {
                   },
                   items: [
                     { label: '초기 잔액', value: '9,000P' },
-                    { label: '동시 주문', value: '100건' },
+                    { label: '주문 요청 (100 VU)', value: '100건' },
                     { label: '성공', value: '3건' },
                     { label: '실패', value: '97건' },
                     { label: '최종 잔액', value: '0P' },
@@ -333,7 +333,7 @@ export const kServerCaseStudy: CaseStudyContent = {
               id: 'failure-verification',
               label: '실패 대응 및 검증',
               title: 'Consumer 실패 대응을 구성하고, 정상 주문 처리 결과를 확인했습니다.',
-              text: 'Consumer 처리 실패에 대비해 1초 간격, 최대 2회 재시도 정책을 설정하고, 반복 실패 메시지는 DLT로 분리하도록 구성했습니다.\n정상 시나리오는 주문 API 처리 결과와 Redis 인기 메뉴 점수 반영 결과로 확인했습니다.',
+              text: 'Consumer 처리 실패에 대비해 1초 간격, 최대 2회 재시도 정책을 설정하고, 반복 실패 메시지는 DLT로 분리하도록 구성했습니다.\n정상 시나리오는 주문 API 처리 결과와 후속 처리 이후 인기 메뉴 조회 API의 집계 점수로 확인했습니다.',
               diagrams: [
                 {
                   type: 'sequence',
@@ -353,23 +353,23 @@ export const kServerCaseStudy: CaseStudyContent = {
               calloutTone: 'soft',
               metrics: [
                 { label: '주문 API 성공', value: '60건' },
-                { label: 'Redis 인기 메뉴 카운트', value: '0 → 60', tone: 'primary' },
+                { label: '인기 메뉴 API 집계 점수', value: '0 → 60', tone: 'primary' },
                 { label: '주문 API 실패', value: '0건' },
               ],
               supportCards: [
                 {
                   title: '주문 API 60건 처리 결과',
-                  text: 'k6 주문 API 60건 성공 후 Consumer 처리 결과와 Redis 인기 메뉴 점수 반영 결과를 확인했습니다.',
+                  text: 'k6 주문 API 60건 성공 후, 후속 처리 이후 인기 메뉴 조회 API에서 집계 점수 0 → 60을 확인했습니다. Redis 키 직접 조회나 Kafka 브로커 ACK, 메시지 중복 방지, exactly-once 처리는 이 테스트의 검증 범위에 포함하지 않았습니다.',
                   image: { src: '/k-server-images/kafka-integrity-result-display.png', alt: 'k6 주문 API 60건 처리 결과', crop: 'kafka-integrity-result' },
                   items: [
                     { label: '주문 API 성공', value: '60건' },
                     { label: '주문 API 실패', value: '0건' },
-                    { label: '인기 메뉴 카운트', value: '0 → 60' },
+                    { label: '인기 메뉴 API 집계 점수', value: '0 → 60' },
                   ],
                 },
                 {
                   title: 'Redis Sorted Set 저장 구조 확인',
-                  text: 'Redis Sorted Set에 인기 메뉴 점수가 저장된 화면입니다.',
+                  text: 'Redis Sorted Set에 인기 메뉴 점수가 저장된 별도 참고 화면입니다. 주문 60건의 집계 변화는 Redis 직접 조회가 아닌 인기 메뉴 조회 API로 확인했습니다.',
                   image: { src: '/k-server-images/redisinsight-menu-result.png', alt: 'Redis Sorted Set 인기 메뉴 점수 확인 화면' },
                   items: [
                     { label: '저장 방식', value: 'Redis Sorted Set' },
@@ -490,7 +490,7 @@ export const kServerCaseStudy: CaseStudyContent = {
                 items: [
                   {
                     label: '동일 사용자 주문 100건',
-                    text: '동일 사용자 주문 100건 동시 요청\n3건 성공\n97건 실패\n최종 잔액 0P\n\n동일 사용자의 주문 100건을 동시에 요청했고,\n3건 성공, 97건 실패, 최종 잔액 0P를 확인했습니다.',
+                    text: '100 VU 환경에서 동일 사용자 주문 100건 요청\n3건 성공\n97건 실패\n최종 잔액 0P\n\nk6의 100 VU·100회 요청 시나리오로 동일 사용자 주문을 요청했고,\n3건 성공, 97건 실패, 최종 잔액 0P를 확인했습니다. 실패 응답 97건은 락 획득 실패와 잔액 부족을 별도로 구분하지 못했습니다.',
                   },
                   {
                     label: '동일 계정 충전 50건',
@@ -498,7 +498,7 @@ export const kServerCaseStudy: CaseStudyContent = {
                   },
                   {
                     label: '주문 API 60건 처리 결과',
-                    text: '주문 API 60건 성공\nRedis 인기 메뉴 카운트 0 → 60\n\nk6 주문 API 60건 성공 후 Redis 기반 인기 메뉴 카운트가 0에서 60으로 증가한 것을 확인했습니다.',
+                    text: '주문 API 60건 성공\n인기 메뉴 API 집계 점수 0 → 60\n\nk6 주문 API 60건 성공 후, 후속 처리 이후 인기 메뉴 조회 API에서 집계 점수가 0에서 60으로 증가한 것을 확인했습니다.',
                   },
                 ],
               },
@@ -507,7 +507,7 @@ export const kServerCaseStudy: CaseStudyContent = {
                 columns: 2,
                 items: [
                   { label: '검증 환경', text: '로컬 단일 Spring Boot 인스턴스와 MySQL, Redis, Kafka 환경에서 검증했습니다.' },
-                  { label: '확인 방식', text: '주문과 충전은 성공·실패 건수와 최종 잔액, 충전 증가액을 확인했습니다.\nRedisInsight와 Kafka UI에서 저장된 데이터와 Consumer 상태를 함께 확인했습니다.' },
+                  { label: '확인 방식', text: '주문과 충전은 성공·실패 건수와 최종 잔액, 충전 증가액을 확인했습니다.\n주문 60건의 후속 집계는 인기 메뉴 조회 API로 확인했습니다. RedisInsight와 Kafka UI 화면은 저장 구조와 Consumer 상태의 참고 자료이며, 브로커 ACK·메시지 중복 방지·exactly-once 검증을 의미하지 않습니다.' },
                 ],
               },
             },

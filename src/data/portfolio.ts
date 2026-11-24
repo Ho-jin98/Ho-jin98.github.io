@@ -5,7 +5,7 @@ export const profile = {
   email: 'hohoj98@naver.com',
   github: 'https://github.com/Ho-jin98',
   blog: 'https://hojin98.tistory.com/',
-  location: 'SEOUL, KR',
+  location: 'INCHEON, KR',
   introduction: [
     '서비스 흐름에서 발생하는 문제를 이해하고,',
     '해결 로직을 직접 구현하고 검증하는 백엔드 개발자 정호진입니다.',
@@ -87,7 +87,7 @@ export const projects = [
       'Ready’s7은 프로젝트를 의뢰하려는 클라이언트와 기술 역량을 가진 개발자를 연결하는\n용역 매칭 플랫폼입니다.',
       '개발자는 제안서를 통해 프로젝트에 지원하고,\n클라이언트는 포트폴리오와 리뷰를 바탕으로 적합한 파트너를 찾을 수 있도록 기획했습니다.',
     ],
-    role: '회원 및 인증 API 구현, 통합 검색, Redis 캐시 및 성능 검증',
+    role: '회원 API 및 인증 구조 확장, 초기 통합 검색, Redis 캐시 적용 및 성능 검증',
     stack: ['Spring Security', 'JWT', 'QueryDSL', 'Redis', 'MySQL', 'k6'],
     keywords: ['Redis Cache', 'Search', 'K6 Test', 'Performance', 'Query Optimization'],
     metadata: [
@@ -98,7 +98,7 @@ export const projects = [
     href: '/work/readys7',
     github: 'https://github.com/Ready-s7/Readys7-project',
     overview:
-      '검색 도메인에서 반복 조회 비용을 줄이기 위해 Redis Cache를 적용하고 같은 조건의 부하 테스트로 차이를 확인한 프로젝트입니다.',
+      '검색 도메인에서 반복 조회 비용을 줄이기 위해 Redis Cache를 적용하고 동일한 부하 시나리오로 당시 v1·v2 구현의 차이를 확인한 프로젝트입니다.',
   },
 ];
 
