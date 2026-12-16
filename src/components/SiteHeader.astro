@@ -33,7 +33,7 @@ const isAboutPage = pathname === '/about';
   const button = document.querySelector<HTMLButtonElement>('.menu-button')!;
   const menu = document.querySelector<HTMLElement>('#mobile-menu')!;
   const links = Array.from(menu.querySelectorAll('a'));
-  const background = document.querySelectorAll<HTMLElement>('main, .panel-progress, .wordmark');
+  const background = document.querySelectorAll<HTMLElement>('main, .panel-progress, .panel-controls, .wordmark');
 
   function setOpen(open: boolean) {
     if (open === !menu.hidden) return;

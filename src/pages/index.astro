@@ -8,7 +8,7 @@ import { profile, projects } from '../data/portfolio';
 <BaseLayout
   theme="navy"
   title="정호진 — Backend Engineer"
-  description="낯선 기술을 빠르게 익히고 실제 서비스 흐름에 적용해온 백엔드 개발자 정호진의 포트폴리오입니다."
+  description={profile.introduction.join(' ')}
 >
   <SiteHeader />
 
@@ -24,7 +24,7 @@ import { profile, projects } from '../data/portfolio';
           <span>PLEASED TO MEET YOU<em>.</em></span>
         </h1>
         <p class="hero-description">
-          {profile.introduction.map((line) => <span>{line}</span>)}
+          {profile.introduction.map((line, index) => <span>{index ? ' ' : ''}{line}</span>)}
         </p>
       </div>
 
@@ -39,7 +39,7 @@ import { profile, projects } from '../data/portfolio';
       <a class="drag-cue magnetic" href="#hankkipot">
         <span class="drag-cue__circle">↓</span>
         <span>
-          SCROLL TO EXPLORE
+          SCROLL OR CLICK TO EXPLORE
           <small>01 — 05</small>
         </span>
       </a>
@@ -55,13 +55,7 @@ import { profile, projects } from '../data/portfolio';
 
       <div class="contact-copy">
         <div class="contact-intro">
-          <p>
-            새로운 문제를 만나고,<br />
-            함께 해결해나갈 기회를 기다리고 있습니다.<br />
-            <br />
-            작은 역할부터 책임감 있게 맡아,<br />
-            팀에 필요한 흐름을 만들어가겠습니다.
-          </p>
+          <p>새로운 문제를 이해하고 해결하는 과정에서 꾸준히 성장하고자 합니다.</p>
           <div class="contact-quick-actions" aria-label="빠른 연락">
             <a class="contact-quick-action contact-quick-action--primary magnetic" href={`mailto:${profile.email}`}>
               SEND EMAIL <i>→</i>
@@ -108,94 +102,27 @@ import { profile, projects } from '../data/portfolio';
   <aside class="panel-progress" aria-label="현재 섹션">
     <span class="panel-progress__line"></span>
     <a href="#home" class="is-current" aria-label="홈"><i></i><span>01</span></a>
-    <a href="#hankkipot" aria-label="한끼팟"><i></i><span>02</span></a>
-    <a href="#k-server" aria-label="K-server"><i></i><span>03</span></a>
-    <a href="#readys7" aria-label="Ready's7"><i></i><span>04</span></a>
+    {projects.map(project => (
+      <a href={`#${project.slug}`} aria-label={project.landingTitle}><i></i><span>{project.number}</span></a>
+    ))}
     <a href="#contact" aria-label="연락처"><i></i><span>05</span></a>
   </aside>
 
+  <nav class="panel-controls" aria-label="화면 이동" hidden>
+    <button type="button" class="magnetic" data-previous aria-label="이전 화면" disabled>↑</button>
+    <button type="button" class="magnetic" data-next aria-label="다음 화면">↓</button>
+  </nav>
+
   <script>
+    import { initDeck } from '../scripts/deck';
+
     const deck = document.querySelector<HTMLElement>('[data-scroll-deck]');
-    const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
-    const progressLinks = [...document.querySelectorAll<HTMLAnchorElement>('.panel-progress a')];
-    const mainNavLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-main-nav]')];
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finePointer = window.matchMedia('(pointer: fine)');
-
     if (deck) {
-      // Use the viewport center so a panel taller than the screen can still activate.
-      let activePanel: HTMLElement | undefined;
-      const updatePanel = () => {
-        const center = deck.getBoundingClientRect().top + deck.clientHeight / 2;
-        const current = panels.find(panel => {
-          const rect = panel.getBoundingClientRect();
-          return rect.top <= center && rect.bottom > center;
-        });
-        if (!current || current === activePanel) return;
-        activePanel = current;
-        for (const panel of panels) panel.classList.toggle('is-active', panel === current);
-        for (const link of progressLinks) {
-          const selected = link.hash === '#' + current.id;
-          link.classList.toggle('is-current', selected);
-          if (selected) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        }
-        const activeNav = current.id === 'contact' ? 'contact' : 'work';
-        for (const link of mainNavLinks) link.classList.toggle('is-active', link.dataset.mainNav === activeNav);
-      };
-      deck.addEventListener('scroll', updatePanel, { passive: true });
-      const resize = new ResizeObserver(updatePanel);
-      panels.forEach(panel => resize.observe(panel));
-      updatePanel();
-      deck.classList.add('has-reveal');
-
-      let pointerId: number | null = null;
-      let dragStartY = 0;
-      let dragStartScroll = 0;
-      let hasDragged = false;
-
-      deck.addEventListener('pointerdown', (event) => {
-        if (
-          event.pointerType !== 'mouse' || !finePointer.matches ||
-          event.button !== 0 ||
-          (event.target as HTMLElement).closest('a, button, input, textarea')
-        ) {
-          return;
-        }
-
-        pointerId = event.pointerId;
-        dragStartY = event.clientY;
-        dragStartScroll = deck.scrollTop;
-        hasDragged = false;
-        deck.setPointerCapture(pointerId);
-        deck.classList.add('is-dragging');
+      const navLinks = document.querySelectorAll<HTMLElement>('[data-main-nav]');
+      initDeck(deck, panel => {
+        const active = panel.id === 'contact' ? 'contact' : 'work';
+        navLinks.forEach(link => link.classList.toggle('is-active', link.dataset.mainNav === active));
       });
-
-      deck.addEventListener('pointermove', (event) => {
-        if (pointerId !== event.pointerId) return;
-        const distance = event.clientY - dragStartY;
-        hasDragged ||= Math.abs(distance) > 5;
-        deck.scrollTop = dragStartScroll - distance * 1.25;
-      });
-
-      const releaseDrag = (event: PointerEvent) => {
-        if (pointerId !== event.pointerId) return;
-        if (deck.hasPointerCapture(pointerId)) deck.releasePointerCapture(pointerId);
-        pointerId = null;
-        deck.classList.remove('is-dragging');
-
-        if (hasDragged && !reducedMotion.matches) {
-          const nearest = panels.reduce((closest, panel) => {
-            const panelDistance = Math.abs(panel.offsetTop - deck.scrollTop);
-            const closestDistance = Math.abs(closest.offsetTop - deck.scrollTop);
-            return panelDistance < closestDistance ? panel : closest;
-          });
-          nearest.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      };
-
-      deck.addEventListener('pointerup', releaseDrag);
-      deck.addEventListener('pointercancel', releaseDrag);
     }
   </script>
 </BaseLayout>
