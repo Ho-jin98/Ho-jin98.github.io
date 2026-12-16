@@ -19,7 +19,13 @@ function overText(event: PointerEvent) {
   return false;
 }
 
-export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => void) {
+interface PanelInput {
+  panel: HTMLElement;
+  step: (direction: number, startedAt: number) => void;
+  open: () => void;
+}
+
+export function initDeck(deck: HTMLElement, onActive?: (panel: HTMLElement) => void, input?: PanelInput) {
   const panels = [...deck.querySelectorAll<HTMLElement>('[data-panel]')];
   const progress = document.querySelectorAll<HTMLAnchorElement>('.panel-progress a');
   const controls = document.querySelector<HTMLElement>('.panel-controls');
@@ -34,11 +40,13 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
   let moving = false;
   let settleTimer = 0;
   let wheelTotal = 0;
+  let wheelStartedAt = 0;
   let lastWheel = -Infinity;
   let consumed = false;
   let press: PointerEvent | undefined;
   let startScroll = 0;
   let dragging = false;
+  const panelInput = () => input && panels[active] === input.panel ? input : undefined;
 
   function update() {
     const center = deck.scrollTop + deck.clientHeight / 2;
@@ -55,7 +63,7 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
     });
     if (previous) previous.disabled = index === 0;
     if (next) next.disabled = index === panels.length - 1;
-    onActive(current);
+    onActive?.(current);
   }
 
   function settle() {
@@ -64,6 +72,11 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
     moving = false;
     update();
     const current = panels[active];
+    // Finish a short native swipe before routing wheel input to the inner panel.
+    if (panelInput() && current.offsetTop - deck.scrollTop > 2) {
+      go(active);
+      return;
+    }
     if (deck.contains(document.activeElement) && document.activeElement !== deck &&
         !current.contains(document.activeElement)) {
       current.focus({ preventScroll: true });
@@ -107,7 +120,7 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
   }
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    '.wordmark, [data-main-nav], .panel-progress a, .drag-cue'
+    '.wordmark, [data-main-nav], .panel-progress a, .drag-cue, [data-deck-link]'
   )) {
     if (link.origin !== location.origin || link.pathname !== location.pathname) continue;
     const index = link.hash ? panels.findIndex(p => p.id === link.hash.slice(1)) : 0;
@@ -138,6 +151,7 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
     const delta = event.deltaY * unit;
     const direction = Math.sign(delta);
     if (event.timeStamp - lastWheel > 140 || direction !== Math.sign(wheelTotal)) {
+      wheelStartedAt = event.timeStamp;
       wheelTotal = 0;
       consumed = false;
     }
@@ -146,6 +160,15 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
     if (moving || dragging || consumed) {
       event.preventDefault();
       consumed = true;
+      return;
+    }
+    const local = panelInput();
+    if (local) {
+      event.preventDefault();
+      if (Math.abs(wheelTotal) >= 32) {
+        consumed = true;
+        local.step(direction, wheelStartedAt);
+      }
       return;
     }
     const space = remaining(direction);
@@ -168,12 +191,20 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
 
   document.addEventListener('keydown', event => {
     if (modified(event) || event.defaultPrevented || event.isComposing || deck.inert ||
-        isControl(event.target) || !window.getSelection()?.isCollapsed) return;
+        !window.getSelection()?.isCollapsed) return;
+    const local = panelInput();
+    const arrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
+    if (isControl(event.target) && !(local && arrow && local.panel.contains(document.activeElement))) return;
     const down = ['ArrowDown', 'PageDown', 'Enter'].includes(event.key);
     if (!down && !['ArrowUp', 'PageUp'].includes(event.key)) return;
     event.preventDefault();
     if (event.repeat || moving || dragging) return;
     const direction = down ? 1 : -1;
+    if (local) {
+      if (event.key === 'Enter') local.open();
+      else local.step(direction, event.timeStamp);
+      return;
+    }
     const space = remaining(direction);
     if (space > 2) scrollTo(deck.scrollTop + direction * Math.min(space, deck.clientHeight * 0.75));
     else step(direction);
@@ -189,7 +220,7 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
 
   deck.addEventListener('pointerdown', event => {
     cancel();
-    if (deck.inert || moving || !event.isPrimary || event.button !== 0 || modified(event) ||
+    if (deck.inert || moving || panelInput() || !event.isPrimary || event.button !== 0 || modified(event) ||
         isControl(event.target) || overText(event) || !window.getSelection()?.isCollapsed) return;
     press = event;
     startScroll = deck.scrollTop;
@@ -200,7 +231,7 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
     const dy = press.clientY - event.clientY;
     if (!dragging) {
       if (Math.hypot(event.clientX - press.clientX, dy) <= 5) return;
-      if (event.pointerType !== 'mouse' || Math.abs(dy) <= Math.abs(event.clientX - press.clientX) ||
+      if (panelInput() || event.pointerType !== 'mouse' || Math.abs(dy) <= Math.abs(event.clientX - press.clientX) ||
           !window.getSelection()?.isCollapsed || !(event.buttons & 1)) return cancel();
       deck.setPointerCapture(event.pointerId);
       deck.classList.add('is-dragging');
@@ -225,7 +256,7 @@ export function initDeck(deck: HTMLElement, onActive: (panel: HTMLElement) => vo
         !(event.target instanceof Element) || !deck.contains(event.target) || overText(event) ||
         !window.getSelection()?.isCollapsed || Math.abs(deck.scrollTop - startScroll) > 2 ||
         Math.hypot(start.clientX - event.clientX, start.clientY - event.clientY) > 5) return;
-    step(1);
+    if (!panelInput()) step(1);
   }, { signal });
   window.addEventListener('pointercancel', cancel, { signal });
   deck.addEventListener('lostpointercapture', cancel, { signal });

@@ -1,0 +1,40 @@
+---
+import type { Work } from '../data/experiences';
+
+interface Props { project: Work }
+const { project } = Astro.props;
+---
+<section class="panel experience-panel" id="experiences" data-panel aria-labelledby="experience-heading">
+  <div class="section-index mono-label"><span>02</span>{project.name}</div>
+  <div class="picker-layout" data-reveal>
+    <div class="picker-intro">
+      <h2 id="experience-heading">주요 개발 경험</h2>
+      <div class="picker-count" aria-hidden="true">
+        <strong>01</strong> / {String(project.experienceCount).padStart(2, '0')}
+      </div>
+      <span class="sr-only" aria-live="polite" aria-atomic="true" data-announce></span>
+      <p class="picker-guide">SCROLL TO SELECT <span>항목을 선택하고 클릭하여 자세히 보기</span></p>
+      <button class="picker-toggle magnetic" aria-controls="experience-links" hidden>전체 목록 보기</button>
+    </div>
+    <div class="picker-body">
+      <div class="picker-window">
+        <ol id="experience-links">
+          {project.experiences.map(entry => (
+            <li>
+              <a href={entry.href} data-slug={entry.slug} draggable="false">
+                <span>{entry.number}</span>
+                <strong>{entry.title}</strong>
+                <i aria-hidden="true">→</i>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="picker-actions" hidden>
+        <button class="magnetic" aria-label="이전 경험 선택" data-up>↑</button>
+        <button class="magnetic" aria-label="다음 경험 선택" data-down>↓</button>
+        <a class="case-study-link magnetic" href={project.experiences[0].href}>상세 보기</a>
+      </div>
+    </div>
+  </div>
+</section>

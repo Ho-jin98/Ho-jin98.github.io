@@ -1,15 +1,74 @@
 ---
-import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
-import { projects } from '../../data/portfolio';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import ExperiencePicker from '../../components/ExperiencePicker.astro';
+import { work } from '../../data/experiences';
+import '../../styles/work.css';
 
 export function getStaticPaths() {
-  return projects.map((project) => ({
-    params: { slug: project.slug },
-    props: { project },
-  }));
+  return work.map(project => ({ params: { slug: project.slug }, props: { project } }));
 }
 
 const { project } = Astro.props;
 ---
+<BaseLayout theme="navy" title={`${project.landingTitle} — 정호진`} description={project.tagline} bodyClass="work-page">
+  <SiteHeader />
+  <main class="scroll-deck" data-work>
+    <section class="panel work-overview is-active" id="overview" data-panel aria-labelledby="project-name">
+      <div class="section-index mono-label"><span>01</span> PROJECT OVERVIEW</div>
+      <div class="overview-body">
+        <div class="overview-hero">
+          <div>
+            <h1 id="project-name" data-reveal>{project.landingTitle}</h1>
+            <p class="work-tagline" data-reveal>{project.tagline}</p>
+            <dl data-reveal>
+              <div><dt>프로젝트 유형</dt><dd>{project.team}</dd></div>
+              <div><dt>개발 기간</dt><dd>{project.period} / {project.duration}</dd></div>
+              {project.participants && <div><dt>참여 인원</dt><dd>{project.participants}</dd></div>}
+            </dl>
+          </div>
+          <div class="work-art" id={project.slug} aria-hidden="true" data-reveal>
+            <span class="project-showcase__number">{project.projectNumber}</span>
+            <i class="project-showcase__axis project-showcase__axis--x"></i>
+            <i class="project-showcase__axis project-showcase__axis--y"></i>
+            <i class="project-showcase__ring"></i>
+            <i class="project-showcase__block"></i>
+          </div>
+        </div>
+        <div class="overview-notes" data-reveal>
+          <div><h2>프로젝트 개요</h2><p>{project.summary}</p></div>
+          <div>
+            <h2>담당 역할</h2>
+            <p>{project.roles.map((role, index) => (
+              <><span>{role}{index < project.roles.length - 1 && ','}</span>{' '}</>
+            ))}</p>
+          </div>
+        </div>
+        <div class="work-actions" data-reveal>
+          <a class="case-study-link magnetic" href="#experiences" data-deck-link>주요 개발 경험 <i>↓</i></a>
+          <a class="work-github magnetic" href={project.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+    <ExperiencePicker project={project} />
+  </main>
+  <aside class="panel-progress" aria-label="프로젝트 화면">
+    <span class="panel-progress__line"></span>
+    <a href="#overview" aria-label="프로젝트 개요"><i></i><span>01</span></a>
+    <a href="#experiences" aria-label="주요 개발 경험"><i></i><span>02</span></a>
+  </aside>
+  <nav class="panel-controls" aria-label="프로젝트 화면 이동" hidden>
+    <button class="magnetic" data-previous aria-label="이전 화면, 프로젝트 개요로 돌아가기">↑</button>
+    <button class="magnetic" data-next aria-label="다음 화면, 주요 개발 경험 선택">↓</button>
+  </nav>
+</BaseLayout>
 
-<CaseStudyLayout project={project} />
+<script>
+  import { initDeck } from '../../scripts/deck';
+  import { initPicker } from '../../scripts/picker';
+
+  const deck = document.querySelector<HTMLElement>('[data-work]')!;
+  const previous = document.querySelector<HTMLButtonElement>('[data-previous]')!;
+  const picker = initPicker(deck.querySelector<HTMLElement>('#experiences')!, () => previous.click());
+  initDeck(deck, undefined, picker);
+</script>

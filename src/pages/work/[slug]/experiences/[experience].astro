@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import SiteHeader from '../../../../components/SiteHeader.astro';
+import { work } from '../../../../data/experiences';
+
+export function getStaticPaths() {
+  return work.flatMap(project => project.experiences.map((item, index) => ({
+    params: { slug: project.slug, experience: item.slug },
+    props: { project, item, previous: project.experiences[index - 1], next: project.experiences[index + 1] },
+  })));
+}
+
+const { project, item, previous, next } = Astro.props;
+const back = `${project.href}?experience=${item.slug}#experiences`;
+---
+<BaseLayout title={`${item.title} — ${project.landingTitle}`} description={item.title} theme="light" bodyClass="experience-page">
+  <SiteHeader />
+  <main class="experience-detail">
+    <p>{project.landingTitle} <span> / {item.number}</span></p>
+    <h1>{item.title}</h1>
+    <nav aria-label="개발 경험 탐색">
+      <a class="magnetic" href={back}>주요 개발 경험 목록으로 돌아가기</a>
+      {previous && <a class="magnetic" href={previous.href}>← 이전 경험</a>}
+      {next && <a class="magnetic" href={next.href}>다음 경험 →</a>}
+    </nav>
+  </main>
+</BaseLayout>
+
+<script>
+  if (new URLSearchParams(location.search).get('view') === 'list') {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.experience-detail nav a')) {
+      const url = new URL(link.href);
+      url.searchParams.set('view', 'list');
+      link.href = url.href;
+    }
+  }
+</script>
+
+<style>
+  :global(body.experience-page) { overflow: auto; }
+  .experience-detail {
+    min-height: 100svh;
+    padding: calc(var(--header-height) + 3rem) var(--gutter) 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  p { color: var(--accent); font-weight: 750; font-size: 1.2rem; }
+  span { font-family: var(--mono); }
+  h1 {
+    max-width: 19em;
+    margin: 0 0 1.25em;
+    font-size: clamp(2rem, 5vw, 5.5rem);
+    line-height: 1.23;
+    text-wrap: balance;
+    letter-spacing: -0.04em;
+    animation: intro-rise 600ms var(--ease-out) backwards;
+  }
+  nav {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    display: flex;
+    gap: 0.5rem 2rem;
+    flex-wrap: wrap;
+    font-weight: 650;
+  }
+  nav a { padding: 0.85rem 0; }
+  nav a:first-child { margin-right: auto; color: var(--accent); }
+  nav a:hover { color: var(--accent-dark); }
+  @media (max-width: 620px) {
+    nav a:first-child { width: 100%; }
+  }
+</style>
