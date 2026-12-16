@@ -1,5 +1,11 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import '../styles/case-study/common.css';
+import '../styles/case-study/flow.css';
+import '../styles/case-study/hankkipot.css';
+import '../styles/case-study/k-server.css';
+import '../styles/case-study/readys7.css';
+
 import SiteHeader from '../components/SiteHeader.astro';
 import HubFlow from '../components/case-study/flow/HubFlow.astro';
 import MergeFlow from '../components/case-study/flow/MergeFlow.astro';
@@ -942,7 +948,6 @@ const highlightTextParts = (text: string) =>
     </div>
   </main>
 
-  <div class="pointer-dot" aria-hidden="true"></div>
 
   <script>
     const deck = document.querySelector<HTMLElement>('[data-case-deck]');
@@ -1165,6 +1170,7 @@ const highlightTextParts = (text: string) =>
         });
 
         window.addEventListener('keydown', (event) => {
+          if (deck.inert) return;
           if (
             event.altKey ||
             event.ctrlKey ||
@@ -1204,52 +1210,6 @@ const highlightTextParts = (text: string) =>
       tabButtons.forEach((button, index) => {
         button.addEventListener('click', () => activateTab(index));
       });
-    });
-
-    const pointerDot = document.querySelector<HTMLElement>('.pointer-dot');
-    let pointerX = window.innerWidth / 2;
-    let pointerY = window.innerHeight / 2;
-    let renderedX = pointerX;
-    let renderedY = pointerY;
-
-    const renderPointer = () => {
-      renderedX += (pointerX - renderedX) * 0.16;
-      renderedY += (pointerY - renderedY) * 0.16;
-      pointerDot?.style.setProperty('transform', `translate3d(${renderedX}px, ${renderedY}px, 0)`);
-      requestAnimationFrame(renderPointer);
-    };
-
-    if (finePointer.matches && !reducedMotion.matches) {
-      document.documentElement.classList.add('has-custom-pointer');
-      window.addEventListener('pointermove', (event) => {
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-      });
-      renderPointer();
-    }
-
-    document.querySelectorAll<HTMLElement>('.magnetic').forEach((element) => {
-      element.addEventListener('pointermove', (event) => {
-        if (reducedMotion.matches) return;
-        const rect = element.getBoundingClientRect();
-        const x = (event.clientX - rect.left - rect.width / 2) * 0.12;
-        const y = (event.clientY - rect.top - rect.height / 2) * 0.12;
-        element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-      element.addEventListener('pointerleave', () => {
-        element.style.transform = '';
-      });
-    });
-
-    const rippleLayer = document.querySelector<HTMLElement>('.ripple-layer');
-    document.addEventListener('pointerdown', (event) => {
-      if (reducedMotion.matches || !rippleLayer) return;
-      const ripple = document.createElement('span');
-      ripple.className = 'click-ripple';
-      ripple.style.left = `${event.clientX}px`;
-      ripple.style.top = `${event.clientY}px`;
-      rippleLayer.append(ripple);
-      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
     });
   </script>
 </BaseLayout>

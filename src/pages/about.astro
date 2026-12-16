@@ -91,22 +91,4 @@ import SiteHeader from '../components/SiteHeader.astro';
       </a>
     </section>
   </main>
-
-  <script>
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    document.querySelectorAll<HTMLElement>('.magnetic').forEach((element) => {
-      element.addEventListener('pointermove', (event) => {
-        if (reducedMotion.matches) return;
-        const rect = element.getBoundingClientRect();
-        const strength = Number(element.dataset.magneticStrength ?? 0.12);
-        const x = (event.clientX - rect.left - rect.width / 2) * strength;
-        const y = (event.clientY - rect.top - rect.height / 2) * strength;
-        element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-      element.addEventListener('pointerleave', () => {
-        element.style.transform = '';
-      });
-    });
-  </script>
 </BaseLayout>

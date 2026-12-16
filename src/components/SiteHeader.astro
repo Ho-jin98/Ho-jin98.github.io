@@ -3,7 +3,6 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isProjectPage = pathname.startsWith('/work/');
 const isWorkPage = pathname === '/' || isProjectPage;
 const isAboutPage = pathname === '/about';
-const isCapabilitiesPage = pathname === '/capabilities';
 ---
 
 <header class="site-header">
@@ -14,7 +13,6 @@ const isCapabilitiesPage = pathname === '/capabilities';
   <nav class="desktop-nav" aria-label="주요 메뉴">
     <a class:list={['magnetic', isWorkPage && 'is-active']} href="/#hankkipot" data-main-nav="work">WORK</a>
     <a class:list={['magnetic', isAboutPage && 'is-active']} href="/about">ABOUT</a>
-    <a class:list={['magnetic', isCapabilitiesPage && 'is-active']} href="/capabilities">CAPABILITIES</a>
     <a class="magnetic" href="/#contact" data-main-nav="contact">CONTACT</a>
   </nav>
 
@@ -27,27 +25,39 @@ const isCapabilitiesPage = pathname === '/capabilities';
   <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
     <a class:list={[isWorkPage && 'is-active']} href="/#hankkipot" data-main-nav="work">WORK</a>
     <a class:list={[isAboutPage && 'is-active']} href="/about">ABOUT</a>
-    <a class:list={[isCapabilitiesPage && 'is-active']} href="/capabilities">CAPABILITIES</a>
     <a href="/#contact" data-main-nav="contact">CONTACT</a>
   </nav>
 </header>
 
 <script>
-  const menuButton = document.querySelector<HTMLButtonElement>('.menu-button');
-  const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu');
+  const button = document.querySelector<HTMLButtonElement>('.menu-button')!;
+  const menu = document.querySelector<HTMLElement>('#mobile-menu')!;
+  const links = Array.from(menu.querySelectorAll('a'));
+  const background = document.querySelectorAll<HTMLElement>('main, .panel-progress, .wordmark');
 
-  menuButton?.addEventListener('click', () => {
-    const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
-    menuButton.setAttribute('aria-expanded', String(!isOpen));
-    menuButton.classList.toggle('is-open', !isOpen);
-    if (mobileMenu) mobileMenu.hidden = isOpen;
-  });
+  function setOpen(open: boolean) {
+    if (open === !menu.hidden) return;
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('.sr-only')!.textContent = open ? '메뉴 닫기' : '메뉴 열기';
+    button.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+    background.forEach(element => element.inert = open);
+    (open ? links[0] : button).focus({ preventScroll: true });
+  }
 
-  mobileMenu?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      mobileMenu.hidden = true;
-      menuButton?.setAttribute('aria-expanded', 'false');
-      menuButton?.classList.remove('is-open');
-    });
+  button.addEventListener('click', () => setOpen(menu.hidden));
+  links.forEach(link => link.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', event => {
+    if (menu.hidden) return;
+    if (event.key === 'Escape') setOpen(false);
+    if (event.key !== 'Tab') return;
+    const last = links[links.length - 1];
+    if (document.activeElement === (event.shiftKey ? button : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : button).focus();
+    }
   });
+  matchMedia('(max-width: 720px)').addEventListener('change', () => setOpen(false));
+  window.addEventListener('pagehide', () => setOpen(false));
 </script>

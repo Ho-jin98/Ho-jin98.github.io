@@ -1,7 +1,7 @@
 /* Moved from src/styles/hankkipot-case.css during case-study structure stabilization. */
 
 /* Hankkipot — master-reference case study layout */
-:root {
+.case-study-page {
   --header-height: 4.4rem;
 }
 
@@ -10,42 +10,7 @@ body.case-study-page--k-server,
 body.case-study-page--readys7 {
   overflow-x: hidden;
   overflow-y: auto;
-  background: #f8f9fd;
-}
-
-.site-header {
-  height: 4.4rem;
-  padding: 0 3rem;
-  border-color: #e8eaf2;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: none;
-}
-
-.wordmark {
-  margin-right: auto;
-  font-size: 1.35rem;
-}
-
-.desktop-nav {
-  margin-left: auto;
-  gap: 3.1rem;
-  font-family: var(--sans);
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: 0.025em;
-}
-
-.desktop-nav a::after {
-  bottom: -1.15rem;
-}
-
-.desktop-nav a.is-active {
-  color: #587ff0;
-}
-
-.desktop-nav a.is-active::after {
-  background: #8bb9ec;
-  transform: scaleX(1);
+  background: var(--paper);
 }
 
 .case-study__project {
@@ -68,7 +33,7 @@ body.case-study-page--readys7 {
   place-content: center;
   border-radius: 0.8rem;
   color: #fff;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   box-shadow: 0 0.65rem 1.35rem rgba(47, 125, 211, 0.2);
   text-align: center;
 }
@@ -302,10 +267,6 @@ body.case-study-page--readys7 {
 }
 
 @media (max-width: 880px) {
-  .site-header {
-    padding-inline: var(--gutter);
-  }
-
   .case-accordion__facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -526,10 +487,6 @@ body.case-study-page--readys7 {
 }
 
 @media (max-width: 720px) {
-  .desktop-nav {
-    display: none;
-  }
-
   .case-demo__placeholder {
     min-height: 13rem;
     padding: 1.5rem;
@@ -577,13 +534,11 @@ body.case-study-page--readys7 {
 
 .case-study--k-server,
 .case-study--readys7 {
-  --case-blue: #587ff0;
-  --case-blue-dark: #2f7dcc;
   --case-ink: #11182d;
   --case-copy: #4b5870;
   --case-border: #dce4f0;
   padding-top: 4.4rem;
-  background: #f8f9fd;
+  background: var(--paper);
 }
 
 .case-study--k-server .case-study__body,
@@ -629,7 +584,7 @@ body.case-study-page--readys7 {
   color: #fff;
   border: 1px solid #8bb9ec;
   border-radius: 0.52rem;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   box-shadow: 0 0.45rem 1rem rgba(47, 125, 211, 0.18);
   font-size: 0.84rem;
   font-weight: 750;
@@ -652,7 +607,7 @@ body.case-study-page--readys7 {
   place-content: center;
   border-radius: 0.8rem;
   color: #fff;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   box-shadow: 0 0.65rem 1.35rem rgba(47, 125, 211, 0.2);
   text-align: center;
 }
@@ -764,7 +719,7 @@ body.case-study-page--readys7 {
 .case-study--k-server .case-study__toc a.is-active:not(.case-study__github) > span:first-child,
 .case-study--readys7 .case-study__toc a.is-active:not(.case-study__github) > span:first-child {
   color: #fff;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   box-shadow: 0 0.3rem 0.7rem rgba(47, 125, 211, 0.22);
 }
 
@@ -811,7 +766,7 @@ body.case-study-page--readys7 {
   color: #fff;
   border: 1px solid #8bb9ec;
   border-radius: 0.82rem;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   box-shadow: 0 0.58rem 1.2rem rgba(47, 125, 211, 0.18);
   font-family: var(--sans);
   font-size: 0.94rem;
@@ -889,7 +844,7 @@ body.case-study-page--readys7 {
   padding: clamp(2.35rem, 4vh, 3.6rem) clamp(3rem, 5.5vw, 6rem)
     clamp(3.6rem, 6vh, 5.2rem);
   border-bottom: 1px solid #e6eaf2;
-  background: #f8f9fd;
+  background: var(--paper);
 }
 
 .case-study--k-server .case-section__inner,
@@ -1088,7 +1043,7 @@ body.case-study-page--readys7 {
   outline: 0;
   border-color: #8bb9ec;
   border-bottom-color: #78aee6;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   color: #fff;
   box-shadow:
     0 -0.22rem 0.7rem rgba(47, 125, 211, 0.12),
@@ -1321,7 +1276,7 @@ body.case-study-page--readys7 {
   color: #fff;
   border: 1px solid #8bb9ec;
   border-radius: 0.52rem;
-  background: linear-gradient(110deg, #587ff0 0%, #2f8bd5 100%);
+  background: linear-gradient(110deg, var(--accent), var(--accent-dark));
   box-shadow: 0 0.45rem 1rem rgba(47, 125, 211, 0.18);
   font-family: var(--sans);
   font-size: 0.84rem;
@@ -1337,7 +1292,7 @@ body.case-study-page--readys7 {
 .case-study--k-server .case-study__toc .case-study__back:hover,
 .case-study--readys7 .case-study__toc .case-study__back:hover {
   color: #fff;
-  background: linear-gradient(110deg, #4e75e3 0%, #277dc5 100%);
+  background: linear-gradient(110deg, var(--accent-dark), var(--accent));
   box-shadow: 0 0.65rem 1.3rem rgba(47, 125, 211, 0.26);
 }
 

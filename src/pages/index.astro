@@ -6,6 +6,7 @@ import { profile, projects } from '../data/portfolio';
 ---
 
 <BaseLayout
+  theme="navy"
   title="정호진 — Backend Engineer"
   description="낯선 기술을 빠르게 익히고 실제 서비스 흐름에 적용해온 백엔드 개발자 정호진의 포트폴리오입니다."
 >
@@ -113,8 +114,6 @@ import { profile, projects } from '../data/portfolio';
     <a href="#contact" aria-label="연락처"><i></i><span>05</span></a>
   </aside>
 
-  <div class="pointer-dot" aria-hidden="true"></div>
-
   <script>
     const deck = document.querySelector<HTMLElement>('[data-scroll-deck]');
     const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
@@ -124,25 +123,31 @@ import { profile, projects } from '../data/portfolio';
     const finePointer = window.matchMedia('(pointer: fine)');
 
     if (deck) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-
-            panels.forEach((panel) => panel.classList.toggle('is-active', panel === entry.target));
-            progressLinks.forEach((link) => {
-              link.classList.toggle('is-current', link.hash === `#${entry.target.id}`);
-            });
-            const activeNav = entry.target.id === 'contact' ? 'contact' : 'work';
-            mainNavLinks.forEach((link) => {
-              link.classList.toggle('is-active', link.dataset.mainNav === activeNav);
-            });
-          });
-        },
-        { root: deck, threshold: 0.55 },
-      );
-
-      panels.forEach((panel) => observer.observe(panel));
+      // Use the viewport center so a panel taller than the screen can still activate.
+      let activePanel: HTMLElement | undefined;
+      const updatePanel = () => {
+        const center = deck.getBoundingClientRect().top + deck.clientHeight / 2;
+        const current = panels.find(panel => {
+          const rect = panel.getBoundingClientRect();
+          return rect.top <= center && rect.bottom > center;
+        });
+        if (!current || current === activePanel) return;
+        activePanel = current;
+        for (const panel of panels) panel.classList.toggle('is-active', panel === current);
+        for (const link of progressLinks) {
+          const selected = link.hash === '#' + current.id;
+          link.classList.toggle('is-current', selected);
+          if (selected) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+        const activeNav = current.id === 'contact' ? 'contact' : 'work';
+        for (const link of mainNavLinks) link.classList.toggle('is-active', link.dataset.mainNav === activeNav);
+      };
+      deck.addEventListener('scroll', updatePanel, { passive: true });
+      const resize = new ResizeObserver(updatePanel);
+      panels.forEach(panel => resize.observe(panel));
+      updatePanel();
+      deck.classList.add('has-reveal');
 
       let pointerId: number | null = null;
       let dragStartY = 0;
@@ -151,7 +156,7 @@ import { profile, projects } from '../data/portfolio';
 
       deck.addEventListener('pointerdown', (event) => {
         if (
-          !finePointer.matches ||
+          event.pointerType !== 'mouse' || !finePointer.matches ||
           event.button !== 0 ||
           (event.target as HTMLElement).closest('a, button, input, textarea')
         ) {
@@ -192,78 +197,5 @@ import { profile, projects } from '../data/portfolio';
       deck.addEventListener('pointerup', releaseDrag);
       deck.addEventListener('pointercancel', releaseDrag);
     }
-
-    const pointerDot = document.querySelector<HTMLElement>('.pointer-dot');
-    const orbitCircle = document.querySelector<HTMLElement>('.orbit-circle');
-    const orbitNode = document.querySelector<HTMLElement>('.orbit-node');
-    let pointerX = window.innerWidth / 2;
-    let pointerY = window.innerHeight / 2;
-    let renderedX = pointerX;
-    let renderedY = pointerY;
-
-    const updateOrbitNode = (clientX: number, clientY: number) => {
-      if (!orbitCircle || !orbitNode) return;
-
-      let normalizedX = (clientX - window.innerWidth / 2) / (window.innerWidth / 2);
-      let normalizedY = (clientY - window.innerHeight / 2) / (window.innerHeight / 2);
-      const distance = Math.hypot(normalizedX, normalizedY);
-
-      if (distance > 1) {
-        normalizedX /= distance;
-        normalizedY /= distance;
-      }
-
-      const circleRadius = orbitCircle.getBoundingClientRect().width / 2;
-      const nodeRadius = orbitNode.getBoundingClientRect().width / 2;
-      const travelRadius = Math.max(0, circleRadius - nodeRadius - 3);
-
-      orbitNode.style.setProperty('--orbit-x', `${normalizedX * travelRadius}px`);
-      orbitNode.style.setProperty('--orbit-y', `${normalizedY * travelRadius}px`);
-    };
-
-    const renderPointer = () => {
-      renderedX += (pointerX - renderedX) * 0.16;
-      renderedY += (pointerY - renderedY) * 0.16;
-      pointerDot?.style.setProperty('transform', `translate3d(${renderedX}px, ${renderedY}px, 0)`);
-      requestAnimationFrame(renderPointer);
-    };
-
-    if (finePointer.matches && !reducedMotion.matches) {
-      document.documentElement.classList.add('has-custom-pointer');
-      window.addEventListener('pointermove', (event) => {
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-        updateOrbitNode(event.clientX, event.clientY);
-      });
-      window.addEventListener('resize', () => updateOrbitNode(pointerX, pointerY));
-      updateOrbitNode(pointerX, pointerY);
-      renderPointer();
-    }
-
-    document.querySelectorAll<HTMLElement>('.magnetic').forEach((element) => {
-      element.addEventListener('pointermove', (event) => {
-        if (reducedMotion.matches) return;
-        const rect = element.getBoundingClientRect();
-        const strength = Number(element.dataset.magneticStrength ?? 0.12);
-        const x = (event.clientX - rect.left - rect.width / 2) * strength;
-        const y = (event.clientY - rect.top - rect.height / 2) * strength;
-        element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-      element.addEventListener('pointerleave', () => {
-        element.style.transform = '';
-      });
-    });
-
-    const rippleLayer = document.querySelector<HTMLElement>('.ripple-layer');
-    document.addEventListener('pointerdown', (event) => {
-      if (reducedMotion.matches || !rippleLayer) return;
-
-      const ripple = document.createElement('span');
-      ripple.className = 'click-ripple';
-      ripple.style.left = `${event.clientX}px`;
-      ripple.style.top = `${event.clientY}px`;
-      rippleLayer.append(ripple);
-      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-    });
   </script>
 </BaseLayout>
