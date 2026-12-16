@@ -1,0 +1,95 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+
+export const lead = '인증 반경 내에서도 상대방 위치가 표시되지 않는 문제를 API 응답과 DB 저장 좌표를 비교하며 분석했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>상대방 위치가 표시되지 않는 현상</h2>
+  <p>한끼팟에서는 등록자와 신청자가 모두 만남 장소의 인증 반경 안에 있는 경우 상대방의 위치를 확인할 수 있도록 구성했습니다.</p>
+  <p>하지만 프론트엔드에서 두 참여자가 반경 안에 있는 것으로 표시되는 상황에서도 상대방 위치가 나타나지 않는 문제가 발생했습니다.</p>
+  <ArticleFigure label="문제 상황" title="화면의 위치 정보와 API 응답 불일치"
+    caption="두 참여자가 인증 반경 안에 있는 상황을 설명하는 개념도입니다. 실제 지도나 사용자의 위치를 재현하지 않았습니다.">
+    <div class="location">
+      <div class="radius" aria-label="인증 반경 내부에 있는 두 참여자">
+        <span>등록자</span>
+        <span>신청자</span>
+      </div>
+      <dl>
+        <dt>화면상 확인된 거리</dt><dd>약 39.3m</dd>
+        <dt>서버의 상대방 위치 응답</dt><dd>null</dd>
+      </dl>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>API 응답과 DB 저장 데이터 확인</h2>
+  <p>프론트엔드 화면의 표시 문제인지 서버에서 위치 데이터를 반환하지 않는 문제인지 구분하기 위해 API 응답을 확인했습니다.</p>
+  <p>상대방 좌표가 null로 반환되는 것을 확인한 이후 DB에 저장된 좌표와 실제 요청 좌표를 비교했습니다.</p>
+  <p>당시 팀에서 좌표가 <strong>소수점 두 자리</strong>로 저장되는 정밀도 문제를 확인했습니다.</p>
+  <ArticleFigure label="분석 과정" title="위치 표시 문제의 원인 확인">
+    <Flow vertical steps={[
+      '상대방 위치 미표시',
+      'API 응답 확인',
+      '상대방 좌표 null 확인',
+      'DB에 저장된 좌표 확인',
+      '소수점 저장 정밀도 부족 확인',
+      '서버의 반경 검사 결과에 영향',
+    ]} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>좌표 저장 정밀도 조정</h2>
+  <p>좌표의 소수점 자릿수가 줄어들면 실제 요청한 위치와 DB에 저장되는 위치 사이에 차이가 생길 수 있습니다.</p>
+  <p>위도와 경도를 저장하는 컬럼을 BigDecimal 기반의 <strong>전체 정밀도 10자리, 소수점 이하 7자리</strong>로 설정했습니다.</p>
+  <ArticleFigure label="저장 정밀도 비교" title="위도 저장 자릿수의 차이"
+    caption="위 숫자는 정밀도의 차이를 설명하기 위한 예시이며 실제 테스트 좌표가 아닙니다.">
+    <div class="visual-comparison">
+      <div class="visual-panel"><strong>변경 전 예시</strong><div class="digits">37.<b>12</b></div>소수점 이하 2자리</div>
+      <div class="visual-panel"><strong>변경 후 예시</strong><div class="digits">37.<b>1234567</b></div>소수점 이하 7자리</div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-04">
+  <h2 id="part-04"><span>04</span>수정 결과</h2>
+  <p>컬럼 정밀도 조정이 반영된 로컬 DB 환경에서 API 응답을 확인했습니다.</p>
+  <p>등록자와 신청자 양쪽에서 상대방 위치 정보가 반환되는 것을 확인했습니다.</p>
+  <ArticleFigure label="확인 결과" title="양방향 위치 정보 응답 확인">
+    <div class="branch"><strong>변경 전</strong>상대방 위치 정보 null</div>
+    <div class="branch">
+      <strong>변경 후</strong>
+      <div>
+        <div>등록자 → 신청자 위치 정보 응답 확인</div>
+        <div>신청자 → 등록자 위치 정보 응답 확인</div>
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<style>
+  .location { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center; gap: 1rem; }
+  .radius {
+    width: min(13rem, 100%);
+    aspect-ratio: 1;
+    border: 1px dashed var(--accent);
+    background: var(--accent-soft);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    font-weight: 650;
+  }
+  .radius span::before { content: ''; display: block; margin: 0 auto 0.35rem; background: var(--accent); width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+  .radius span:last-child::before { background: var(--ink); }
+  dl { margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  dd + dt { margin-top: 0.85rem; }
+  .digits { font: 650 1.45rem/1.65 var(--mono); }
+  .digits b { color: var(--accent); }
+</style>

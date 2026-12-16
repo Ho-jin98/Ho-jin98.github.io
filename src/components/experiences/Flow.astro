@@ -1,0 +1,60 @@
+---
+interface Props {
+  steps: (string | [string, string])[];
+  vertical?: boolean;
+  mutual?: boolean;
+}
+const { steps, vertical, mutual } = Astro.props;
+---
+<div class:list={['flow', { vertical, mutual }]}>
+  {steps.map(step => (
+    <div class="visual-node">
+      {typeof step === 'string' ? step : <>{step[0]}<small>{step[1]}</small></>}
+    </div>
+  ))}
+</div>
+
+<style>
+  .flow { display: flex; gap: 1.8rem; }
+  .visual-node {
+    position: relative;
+    display: grid;
+    align-content: center;
+    text-align: center;
+    padding: 0.75rem 0.4rem;
+    flex: 1;
+    font-weight: 600;
+    min-width: 0;
+  }
+  small { color: var(--muted); font-weight: 450; font-size: 0.9em; }
+  .visual-node + .visual-node::before {
+    content: '→';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    width: calc(1.8rem + 2px);
+    font-weight: 500;
+    font-size: 1.1rem;
+  }
+  .mutual .visual-node + .visual-node::before { content: '↔'; }
+  .vertical { flex-direction: column; max-width: 32rem; margin: auto; }
+  .vertical .visual-node { flex: auto; }
+  .vertical .visual-node + .visual-node::before {
+    top: auto;
+    bottom: 100%;
+    right: 50%;
+    transform: translate(50%, 50%) translateY(-0.95rem) rotate(90deg);
+  }
+  @container (max-width: 35rem) {
+    .flow { flex-direction: column; }
+    .visual-node { flex: auto; }
+    .visual-node + .visual-node::before {
+      top: auto;
+      bottom: 100%;
+      right: 50%;
+      transform: translate(50%, 50%) translateY(-0.95rem) rotate(90deg);
+    }
+  }
+</style>

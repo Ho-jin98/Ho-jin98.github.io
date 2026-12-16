@@ -1,0 +1,77 @@
+---
+import Simulation from './Simulation.astro';
+
+const filters = [
+  { title: '판정 후 경과 시간', name: 'elapsed', options: ['0시간', '12시간 경과', '25시간 경과'] },
+  { title: '이의제기 상태', name: 'appeal', options: ['없음', '접수', '검토 중', '보류'] },
+];
+---
+<Simulation
+  title="노쇼 예정 이후 정산 대상 판단"
+  note="이의제기가 있는 경우에는 24시간 이내에 이미 유효하게 접수된 상황을 가정합니다."
+  caption="노쇼 확정 배치의 처리 대상 판단을 설명하기 위한 예시이며, 실제 배치 실행 및 책임비 정산을 수행하지 않습니다."
+>
+  {filters.map(({ title, name, options }) => (
+    <fieldset>
+      <legend>{title}</legend>
+      <div class="controls">
+        {options.map((option, i) => (
+          <label><input type="radio" {name} value={option} checked={i === 0} />{option}</label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+  <div role="status" data-settlement aria-atomic="true">
+    <small>처리 결과</small>
+    <strong>이의제기 기간 진행 중</strong>
+    <dl>
+      <div><dt>확정 배치</dt><dd data-batch>시간 조건 미충족</dd></div>
+      <div><dt>책임비 정산</dt><dd data-payment>대기</dd></div>
+    </dl>
+    <p>판정 후 24시간이 지나지 않아 노쇼 예정 상태를 유지합니다.</p>
+  </div>
+</Simulation>
+
+<script>
+  const result = document.querySelector<HTMLElement>('[data-settlement]');
+  if (result) {
+    const form = result.closest('form')!;
+    const title = result.querySelector('strong')!;
+    const batch = result.querySelector('[data-batch]')!;
+    const payment = result.querySelector('[data-payment]')!;
+    const reason = result.querySelector('p')!;
+
+    function update() {
+      const data = new FormData(form);
+      const elapsed = data.get('elapsed') === '25시간 경과';
+      const appeal = data.get('appeal') !== '없음';
+      title.textContent = appeal ? '관리자 판정 대기' : elapsed ? '책임비 정산 가능' : '이의제기 기간 진행 중';
+      batch.textContent = !elapsed ? '시간 조건 미충족' : appeal ? '처리 대상에서 제외' : '처리 대상';
+      payment.textContent = appeal ? '관리자 판정까지 보류' : elapsed ? '확정 배치에서 정산 가능' : '대기';
+      const time = elapsed ? '판정 후 24시간이 지났습니다.' : '판정 후 24시간이 지나지 않아 노쇼 예정 상태를 유지합니다.';
+      const followUp = appeal ? '이의제기가 진행 중이므로 확정 배치에서 제외하고 관리자 판정에 따라 후속 처리합니다.'
+        : elapsed ? '진행 중인 이의제기가 없어 다음 확정 배치에서 처리할 수 있습니다.' : '';
+      reason.textContent = [time, followUp].join(' ').trim();
+    }
+
+    form.addEventListener('change', update);
+    form.addEventListener('reset', () => queueMicrotask(update));
+  }
+</script>
+
+<style>
+  small { display: block; font-size: 0.85rem; }
+  strong { display: block; margin-top: 0.2rem; font-size: 1.2rem; color: var(--ink); }
+  dl { margin: 0.85rem 0; padding-block: 0.7rem; border-block: 1px solid var(--line); }
+  dl div { display: flex; justify-content: space-between; gap: 0.5rem; }
+  dl div + div { margin-top: 0.4rem; }
+  dt { flex-shrink: 0; color: var(--muted); }
+  dd { margin: 0; text-align: right; }
+  p { text-wrap: pretty; margin: 0; font-size: 0.92rem; font-weight: 450; color: var(--muted); }
+  fieldset { min-width: 0; padding: 0; border: 0; margin: 1.25rem 0; }
+  legend { padding: 0; font-weight: 650; }
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  @media (max-width: 640px) {
+    fieldset:first-of-type .controls > label { flex-basis: 0; }
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+import Metrics from './Metrics.astro';
+
+export const lead = '여러 역할이 집중된 서비스의 책임을 분리하고, 만남 인증과 이의제기 서비스 사이의 순환 의존 구조를 개선했습니다.';
+const roles = [
+  ['Query', '조회'], ['Command', '상태 변경'], ['Internal', '내부 처리'],
+  ['Lifecycle', '생명주기 관리'], ['NoShow', '노쇼 처리'],
+];
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>여러 역할이 집중된 서비스</h2>
+  <p>프로젝트의 기능이 증가하면서 하나의 서비스에서 조회, 상태 변경, 다른 도메인과의 연동, 스케줄러 처리 등 여러 역할을 담당하게 되었습니다.</p>
+  <p>매칭 서비스의 경우 <strong>공개 메서드가 22개</strong>에 이르렀고, 일부 기능만 사용하는 호출부에서도 전체 서비스에 의존하는 구조였습니다.</p>
+  <p>기능을 추가하거나 수정할 때 관련 코드를 파악하기 쉽도록 역할을 구분할 필요가 있다고 판단했습니다.</p>
+  <ArticleFigure label="기존 구조" title="하나의 서비스에 집중된 역할">
+    <div class="callers">
+      {['Controller', '다른 도메인', 'Scheduler'].map(caller => <div class="visual-node">{caller}</div>)}
+    </div>
+    <div class="service">
+      <strong>MatchService</strong>
+      <div>조회 · 상태 변경 · 내부 처리 · 매칭 생명주기 · 노쇼 처리</div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>서비스 역할 분리</h2>
+  <p>서비스를 도메인 내부에서 수행하는 역할에 따라 분리했습니다.</p>
+  <p>조회와 상태 변경을 구분하고, 다른 도메인에서 필요한 내부 처리와 매칭 생명주기, 노쇼 처리 등을 별도의 서비스로 구성했습니다.</p>
+  <p>모든 도메인에 동일한 서비스 구조를 강제하지 않고 실제 필요한 역할을 기준으로 분리했습니다.</p>
+  <ArticleFigure label="개선 구조" title="매칭 서비스의 역할별 분리"
+    caption="각 호출부는 필요한 역할의 서비스만 사용하도록 변경했습니다.">
+    <div class="service"><strong>Match 도메인</strong></div>
+    <div class="roles">
+      {roles.map(([name, role]) => (
+        <div class="visual-node"><strong>{name}</strong>{role}</div>
+      ))}
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>만남 인증과 이의제기 서비스 간 순환 의존</h2>
+  <p>만남 인증 서비스에서는 진행 중인 이의제기 여부를 확인해야 했고, 이의제기 서비스에서는 만남 인증 상태를 확인해야 했습니다.</p>
+  <p>두 서비스가 서로를 참조하는 순환 의존 구조가 발생하여 <strong>이의제기 조회 기능을 별도로 분리</strong>했습니다.</p>
+  <ArticleFigure label="의존 구조 비교" title="조회 전용 서비스 분리를 통한 순환 의존 개선"
+    caption="이의제기 조회 전용 서비스는 만남 인증 서비스에 다시 의존하지 않습니다.">
+    <strong>Before</strong>
+    <Flow mutual steps={['만남 인증 서비스', '이의제기 서비스']} />
+    <strong>After</strong>
+    <Flow steps={['만남 인증 서비스', '이의제기 조회 전용 서비스', '이의제기 저장소']} />
+    <Flow steps={['이의제기 처리 서비스', '만남 인증 관련 서비스']} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-04">
+  <h2 id="part-04"><span>04</span>적용 범위 및 결과</h2>
+  <Metrics
+    items={[['적용 도메인', '10개'], ['역할별 서비스 인터페이스 / 구현체', '32쌍']]}
+    note="Chat, Dispute, Inquiry, Match, MeetVerification, Payment, Post, Report, University, User"
+  />
+  <p>10개 도메인에 역할별 서비스 구조를 적용하고 기존 호출부와 테스트 코드도 변경된 의존 관계에 맞춰 재구성했습니다.</p>
+  <p>서비스 역할 분리 기준을 문서로 정리하여 팀원들과 공유했습니다.</p>
+  <p>파일 수는 증가했지만 각 서비스가 담당하는 역할을 구분하고, 필요한 기능에 집중하여 코드를 확인할 수 있도록 개선했습니다.</p>
+</section>
+
+<style>
+  .callers, .roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .roles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .visual-node { margin-inline: 0.3rem; padding: 0.8rem 0.15rem; text-align: center; position: relative; }
+  .roles strong { display: block; color: var(--accent-dark); margin-bottom: 0.25rem; }
+  .service { background: var(--accent); color: var(--on-accent); border-radius: var(--node-radius); text-align: center; padding: 0.85rem; }
+  .service div { margin-top: 0.4rem; text-wrap: balance; }
+  .callers .visual-node { margin-bottom: 1.4rem; }
+  .roles .visual-node { margin-top: 1.4rem; }
+  .visual-node::before { content: ''; width: 1px; height: 1.4rem; background: var(--wire); position: absolute; left: 50%; bottom: 100%; }
+  .callers .visual-node::before { top: 100%; }
+  section :global(figure) > strong { display: block; margin-bottom: 0.5rem; color: var(--accent-dark); }
+  section :global(.flow) + strong { margin-top: 1.25rem; }
+  section :global(.flow + .flow) { margin-top: 0.8rem; }
+  @container (max-width: 38rem) {
+    .roles { grid-template-columns: 1fr; padding-left: 1.25rem; }
+    .roles .visual-node { display: grid; grid-template-columns: 1fr 1.2fr; text-align: left; padding-inline: 0.75rem; margin: 0.6rem 0 0; }
+    .roles strong { margin: 0; }
+    .roles .visual-node::before {
+      width: 0.85rem;
+      height: calc(100% + 0.6rem + 2px);
+      bottom: 50%;
+      left: auto;
+      right: 100%;
+      background: transparent;
+      border: solid var(--wire);
+      border-width: 0 0 1px 1px;
+    }
+    .roles .visual-node:first-child::before { height: calc(50% + 0.6rem + 1px); }
+    .callers .visual-node { margin-inline: 0.1rem; font-size: clamp(0.7rem, 3.5cqi, 0.92rem); }
+  }
+</style>

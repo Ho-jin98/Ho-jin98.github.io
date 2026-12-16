@@ -156,7 +156,7 @@
 }
 .picker-ready:not(.is-list) .picker-window {
   height: var(--wheel-height);
-  overflow: clip;
+  overflow-y: clip;
 }
 .picker-ready:not(.is-list) .picker-window::before {
   content: '';
@@ -177,7 +177,8 @@
   border: none;
   padding-block: 0;
   font-size: clamp(1.24rem, min(2.25vw, 4dvh), 2.55rem);
-  transition: transform 320ms var(--ease-out), opacity 320ms ease, filter 320ms ease;
+  transition: transform 320ms var(--ease-out), opacity 320ms ease, filter 320ms ease,
+    translate 300ms var(--ease-out);
 }
 .picker-ready:not(.is-list) a[aria-current] { color: var(--ink); }
 .picker-ready:not(.is-list) a[aria-current]:hover { color: var(--accent-dark); }

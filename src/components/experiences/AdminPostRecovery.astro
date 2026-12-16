@@ -1,0 +1,60 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+import DepositDemo from './DepositDemo.astro';
+
+export const lead = '관리자의 게시글 삭제 및 복원에 따른 책임비 환급과 재예치 정책을 구현하고, 최근 거래 유형을 기준으로 중복 처리를 제한했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>게시글 삭제 및 복원 정책</h2>
+  <p>한끼팟에서는 게시글 등록자와 신청자가 책임비를 미리 예치했습니다.</p>
+  <p>관리자가 게시글을 강제로 삭제하는 경우에는 게시글 상태뿐만 아니라 참여자의 책임비와 매칭 상태도 함께 처리할 필요가 있었습니다.</p>
+  <ArticleFigure label="처리 정책" title="관리자 삭제와 복원에 따른 책임비 처리">
+    <div class="visual-comparison">
+      <div class="visual-panel">
+        <strong>강제 삭제</strong>
+        <ul>
+          <li>등록자 책임비 환급</li>
+          <li>활성 신청자 책임비 환급</li>
+          <li>신청자의 매칭 취소</li>
+        </ul>
+      </div>
+      <div class="visual-panel">
+        <strong>게시글 복원</strong>
+        <ul>
+          <li>등록자 책임비 재예치</li>
+          <li>신청자의 취소된 매칭 유지</li>
+          <li>신청자에게 복원 안내</li>
+        </ul>
+      </div>
+    </div>
+  </ArticleFigure>
+  <p>복원 시에는 <strong>등록자의 책임비만</strong> 다시 예치하도록 구성했습니다.</p>
+  <p>이미 취소된 신청자의 매칭까지 복원하면 신청자의 의사와 관계없이 책임비가 다시 차감될 수 있으므로, 신청자는 기존 취소 상태를 유지하도록 구현했습니다.</p>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>반복 삭제 및 복원 시 책임비 처리</h2>
+  <p>과거에 환급 이력이 존재하는지만 확인하는 방식에서는 게시글을 복원한 뒤 다시 삭제했을 때 정상적인 환급까지 제한될 수 있었습니다.</p>
+  <p>삭제와 복원이 반복되는 경우에도 각 상태 변경에 필요한 책임비 처리를 구분할 필요가 있었습니다.</p>
+  <ArticleFigure label="문제 상황" title="과거 환급 이력만 확인하는 경우"
+    caption="이전 삭제 시점의 환급 이력이 재삭제 시점의 환급까지 막을 수 있었습니다.">
+    <Flow steps={['최초 예치', '삭제 및 환급', '복원 및 재예치', ['재삭제', '정상 환급 제한 가능']]} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>최근 거래 유형을 기준으로 처리</h2>
+  <p>같은 사용자, 게시글 또는 매칭 참조, 책임비 거래 사유에 해당하는 최근 거래 내역을 확인하도록 변경했습니다.</p>
+  <p><strong>최근 거래 유형이 현재 요청한 유형과 같으면</strong> 중복 처리를 제한하고, 다른 유형이면 정상적인 환급 또는 재예치가 가능하도록 구현했습니다.</p>
+  <p>기존 사용자 잠금과 거래 이력 관리 구조를 활용했습니다.</p>
+  <DepositDemo />
+  <p>최근 거래 유형을 기준으로 정상적인 삭제와 복원에 필요한 책임비 처리를 구분하면서 동일 유형의 반복 처리를 제한했습니다.</p>
+</section>
+
+<style>
+  ul { margin: 0; padding-left: 1.2em; }
+  li + li { margin-top: 0.4rem; }
+  li::marker { color: var(--accent); }
+</style>

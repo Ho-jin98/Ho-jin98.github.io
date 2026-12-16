@@ -3,6 +3,13 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../../components/SiteHeader.astro';
 import ExperienceArticle from '../../../../layouts/ExperienceArticle.astro';
 import * as gpsQr from '../../../../components/experiences/GpsQrVerification.astro';
+import * as noShowSettlement from '../../../../components/experiences/NoShowSettlement.astro';
+import * as adminPostRecovery from '../../../../components/experiences/AdminPostRecovery.astro';
+import * as meetingExtension from '../../../../components/experiences/MeetingExtension.astro';
+import * as serviceDependencies from '../../../../components/experiences/ServiceDependencies.astro';
+import * as noShowBatchQueries from '../../../../components/experiences/NoShowBatchQueries.astro';
+import * as postQueryPlan from '../../../../components/experiences/PostQueryPlan.astro';
+import * as gpsPrecision from '../../../../components/experiences/GpsPrecision.astro';
 import { work } from '../../../../data/experiences';
 
 export function getStaticPaths() {
@@ -13,7 +20,16 @@ export function getStaticPaths() {
 }
 
 const { project, item, previous, next } = Astro.props;
-const articles = new Map([['hankkipot/gps-qr-verification', gpsQr]]);
+const articles = new Map<string, { default: typeof gpsQr.default; lead: string }>([
+  ['hankkipot/gps-qr-verification', gpsQr],
+  ['hankkipot/no-show-settlement', noShowSettlement],
+  ['hankkipot/admin-post-recovery', adminPostRecovery],
+  ['hankkipot/meeting-extension', meetingExtension],
+  ['hankkipot/service-dependencies', serviceDependencies],
+  ['hankkipot/no-show-batch-queries', noShowBatchQueries],
+  ['hankkipot/post-query-plan', postQueryPlan],
+  ['hankkipot/gps-precision', gpsPrecision],
+]);
 const article = articles.get(`${project.slug}/${item.slug}`);
 const Content = article?.default;
 const back = `${project.href}?experience=${item.slug}#experiences`;

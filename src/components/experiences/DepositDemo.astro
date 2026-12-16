@@ -1,0 +1,88 @@
+---
+import Simulation from './Simulation.astro';
+---
+<Simulation
+  title="최근 거래 유형에 따른 책임비 처리"
+  note="가상의 등록자가 최초 잔액 10,000P에서 책임비 1,000P를 예치한 상태입니다."
+  caption="가상의 포인트를 사용한 거래 유형 판단 예시입니다. 실제 관리자 API의 게시글 상태 검증 및 전체 정산 정책을 재현하지 않습니다."
+>
+  <div data-deposit>
+    <dl>
+      <div><dt>현재 포인트 잔액</dt><dd data-balance>9,000P</dd></div>
+      <div><dt>최근 거래 유형</dt><dd data-latest>예치</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" data-refund>환급 요청</button>
+      <button type="button" data-redeposit>재예치 요청</button>
+    </div>
+    <div role="status">최초 예치 완료 · 9,000P</div>
+    <strong id="history-title">요청 처리 내역</strong>
+    <div class="history" tabindex="0" role="region" aria-labelledby="history-title">
+      <table aria-labelledby="history-title">
+        <thead><tr><th>요청 및 처리 결과</th><th>변동 금액</th><th>처리 후 잔액</th></tr></thead>
+        <tbody><tr><td>최초 예치</td><td>−1,000P</td><td>9,000P</td></tr></tbody>
+      </table>
+    </div>
+    <div class="visual-caption">최근 요청부터 표시합니다. 중복으로 제한된 요청은 포인트 거래에 반영되지 않습니다.</div>
+  </div>
+</Simulation>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-deposit]');
+  if (demo) {
+    const balance = demo.querySelector('[data-balance]')!;
+    const latest = demo.querySelector('[data-latest]')!;
+    const result = demo.querySelector('[role="status"]')!;
+    const log = demo.querySelector('tbody')!;
+    const initial = log.rows[0];
+    const history = demo.querySelector('.history')!;
+    let deposited = true;
+
+    function render(message: string) {
+      const points = deposited ? '9,000P' : '10,000P';
+      balance.textContent = points;
+      latest.textContent = deposited ? '예치' : '환급';
+      result.textContent = message + ' · ' + points;
+    }
+
+    function request(refund: boolean) {
+      const action = refund ? '환급' : '재예치';
+      const duplicate = refund !== deposited;
+      const label = duplicate ? '중복 ' + action + ' 제한' : action;
+      const delta = duplicate ? '0P' : refund ? '+1,000P' : '−1,000P';
+      if (!duplicate) deposited = !refund;
+      render(label + ' · ' + (duplicate ? '잔액 유지' : delta));
+
+      const row = log.insertRow(0);
+      for (const value of [label, delta, balance.textContent]) {
+        row.insertCell().textContent = value;
+      }
+      history.scrollTop = 0;
+    }
+
+    demo.querySelector('[data-refund]')!.addEventListener('click', () => request(true));
+    demo.querySelector('[data-redeposit]')!.addEventListener('click', () => request(false));
+    demo.closest('form')!.addEventListener('reset', () => {
+      deposited = true;
+      render('최초 예치 완료');
+      log.replaceChildren(initial);
+    });
+  }
+</script>
+
+<style>
+  dl { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-block: 1.2rem; }
+  dl div { flex: 1 1 auto; }
+  dt { color: var(--muted); font-size: 0.9rem; }
+  dd { margin: 0; font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .history { max-height: 17rem; overflow-y: auto; margin-top: 0.6rem; }
+  table { border-collapse: collapse; width: 100%; text-align: right; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  th { position: sticky; top: 0; background: var(--paper); color: var(--muted); }
+  .history :global(:is(th, td)) { padding: 0.7rem; border-bottom: 1px solid var(--line); }
+  .history :global(:is(th, td):first-child) { text-align: left; }
+  .history :global(td:not(:first-child)) { white-space: nowrap; }
+  @media (max-width: 640px) {
+    table { font-size: 0.82rem; }
+    .history :global(:is(th, td)) { padding: 0.6rem 0.2rem; }
+  }
+</style>

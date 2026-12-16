@@ -1,0 +1,49 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+import SettlementDemo from './SettlementDemo.astro';
+
+export const lead = '노쇼 예정 판정과 책임비 정산 시점을 분리하여 24시간의 이의제기 기간을 보장하고, 관리자 판정에 따른 후속 정산으로 연결했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>노쇼 판정과 정산 시점의 문제</h2>
+  <p>한끼팟에서는 만남 참여자가 책임비를 미리 예치하고, 만남 결과에 따라 책임비를 환급하거나 몰수하는 정책을 사용했습니다.</p>
+  <p>기존에는 노쇼 예정 상태로 변경되는 시점에 책임비 정산까지 이루어졌습니다. 하지만 사용자에게 24시간의 이의제기 기간을 제공하는 정책과 정산 시점이 일치하지 않는 문제가 있었습니다.</p>
+  <ArticleFigure label="기존 흐름" title="노쇼 예정 판정과 즉시 정산"
+    caption="이의제기 결과가 확정되기 전에 책임비가 정산되는 구조였습니다.">
+    <Flow steps={['노쇼 조건 충족', ['노쇼 예정 판정', '24시간 이의제기 기간'], '책임비 즉시 정산']} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>노쇼 예정과 확정 처리 분리</h2>
+  <p>기존 책임비 정산 로직을 변경하기보다는 정산이 호출되는 시점을 조정하는 것이 다른 만남 처리 흐름에 미치는 영향을 줄일 수 있다고 판단했습니다.</p>
+  <p>노쇼 예정 판정 시에는 <strong>상태와 판정 시각만</strong> 기록하고, 판정 시각을 기준으로 <strong>24시간이 지난 이후 확정 배치에서</strong> 책임비를 정산하도록 변경했습니다.</p>
+  <p>이의제기가 진행 중인 매칭은 확정 배치의 처리 대상에서 제외했습니다.</p>
+  <ArticleFigure label="개선 흐름" title="이의제기 기간을 고려한 노쇼 확정"
+    caption="노쇼 예정 판정은 1분 주기, 노쇼 확정 배치는 10분 주기로 실행했습니다.">
+    <Flow vertical steps={['노쇼 예정 판정', '판정 시각 기록', '24시간 경과 여부 확인']} />
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="branch"><strong>경과 전</strong>노쇼 예정 상태 유지</div>
+    <div class="branch"><strong>경과 후</strong>진행 중인 이의제기 확인</div>
+    <div class="visual-comparison">
+      <div class="visual-panel">
+        <strong>이의제기 없음</strong>
+        <Flow vertical steps={['노쇼 확정', '책임비 정산']} />
+      </div>
+      <div class="visual-panel">
+        <strong>이의제기 진행 중</strong>
+        <Flow vertical steps={['확정 배치 대상에서 제외', '관리자 판정에 따른 후속 처리']} />
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>이의제기 상태에 따른 처리</h2>
+  <p>접수, 검토 중, 보류 상태의 이의제기를 진행 중인 상태로 판단했습니다.</p>
+  <p>확정 배치에서 이러한 매칭을 제외하고, 관리자의 최종 판정에 따라 책임비를 처리하도록 구성했습니다.</p>
+  <SettlementDemo />
+  <p>노쇼 판정과 책임비 정산을 분리하여 이의제기 기간 동안 정산이 보류되도록 개선했습니다. 다만 이의제기 접수와 확정 배치가 동시에 실행되는 상황에 대해서는 추가적인 검증이 필요하다고 생각합니다.</p>
+</section>

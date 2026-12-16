@@ -38,6 +38,9 @@ export function initPicker(panel: HTMLElement, returnToOverview: () => void) {
     for (const [index, link] of links.entries()) {
       const distance = Math.abs(index - selected);
       link.dataset.distance = String(Math.min(distance, 3));
+      const magnetic = !list && distance === 0;
+      link.classList.toggle('magnetic', magnetic);
+      if (!magnetic) link.style.removeProperty('translate');
       link.tabIndex = list || !distance ? 0 : -1;
       if (distance) link.removeAttribute('aria-current');
       else link.setAttribute('aria-current', 'true');

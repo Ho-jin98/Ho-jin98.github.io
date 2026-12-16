@@ -1,0 +1,61 @@
+---
+interface Props {
+  title: string;
+  note: string;
+  caption: string;
+}
+const { title, note, caption } = Astro.props;
+---
+<form class="article-visual demo" aria-labelledby="demo-title" autocomplete="off">
+  <div class="demo-heading">
+    <div class="visual-heading"><span>시뮬레이션</span><h3 id="demo-title">{title}</h3></div>
+    <button type="reset">초기화</button>
+  </div>
+  <div class="visual-caption">{note}</div>
+  <slot />
+  <div class="visual-caption">{caption}</div>
+</form>
+
+<style>
+  .demo { font-size: 1rem; }
+  .demo-heading, .demo :global(.controls) { display: flex; align-items: center; gap: 0.6rem; }
+  .demo-heading { justify-content: space-between; }
+  .demo :global(.controls) { margin-top: 0.5rem; flex-wrap: wrap; }
+  .demo :global(.controls > *) { flex: 1 1 4rem; }
+  .demo :global(:is(button, label)) {
+    display: grid;
+    place-items: center;
+    min-height: 2.8rem;
+    border-radius: var(--node-radius);
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    color: var(--muted);
+    font-size: 0.94rem;
+    font-weight: 650;
+    padding: 0.55rem 0.4rem;
+    cursor: pointer;
+    scroll-margin-block: calc(var(--header-height) + 1rem) 1rem;
+  }
+  .demo button[type="reset"] { flex-shrink: 0; padding-inline: 0.85rem; }
+  .demo :global(:is(button[type="button"], label:has(:checked))) {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .demo :global(:is(button, label):hover) { background: var(--accent-dark); color: var(--on-accent); }
+  .demo :global(label:has(:focus-visible)) { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .demo :global([role="status"]) {
+    padding: 1rem;
+    margin-block: 1.2rem;
+    border-radius: var(--node-radius);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 650;
+    text-wrap: pretty;
+  }
+  @media (max-width: 640px) {
+    .demo { font-size: 0.95rem; }
+    .demo :global(:is(button, label)) { font-size: 0.86rem; }
+    .demo :global(.controls > label) { flex-basis: calc(50% - 0.3rem); }
+  }
+</style>

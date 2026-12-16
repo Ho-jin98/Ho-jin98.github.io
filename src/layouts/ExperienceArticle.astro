@@ -11,6 +11,7 @@ interface Props {
   lead: string;
 }
 const { project, item, previous, next, back, lead } = Astro.props;
+const total = String(project.experienceCount).padStart(2, '0');
 ---
 
 <main class="experience-detail">
@@ -20,7 +21,7 @@ const { project, item, previous, next, back, lead } = Astro.props;
         <a class="magnetic back" href={back}>← 주요 개발 경험 목록으로 돌아가기</a>
         <span class="position">
           {project.landingTitle}
-          <span><b>{item.number}</b> / {String(project.experienceCount).padStart(2, '0')}</span>
+          <span><b>{item.number}</b> / {total}</span>
         </span>
       </nav>
       <h1 id="experience-title">{item.title}</h1>
@@ -29,17 +30,24 @@ const { project, item, previous, next, back, lead } = Astro.props;
     <div class="article-body"><slot /></div>
   </article>
   <nav class="article-links" aria-label="개발 경험 탐색">
-    {previous && (
-      <a class="magnetic previous" href={previous.href} data-magnetic-strength="0.04">
-        <span>← 이전 경험</span>{previous.title}
+    {[
+      { entry: previous, direction: 'previous', label: '이전 경험' },
+      { entry: next, direction: 'next', label: '다음 경험' },
+    ].map(({ entry, direction, label }) => entry && (
+      <a class:list={['experience-card', direction]} href={entry.href}>
+        <span class="card-meta">
+          <span>{direction === 'previous' && '← '}{label}{direction === 'next' && ' →'}</span>
+          <span class="count">{entry.number} / {total}</span>
+        </span>
+        {entry.title}
       </a>
-    )}
-    <a class="magnetic back" href={back}>주요 개발 경험 목록으로 돌아가기</a>
-    {next && (
-      <a class="magnetic next" href={next.href} data-magnetic-strength="0.04">
-        <span>다음 경험 →</span>{next.title}
-      </a>
-    )}
+    ))}
+    <a class="back" href={back}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11" />
+      </svg>
+      주요 개발 경험 목록으로 돌아가기
+    </a>
   </nav>
 </main>
 
@@ -73,7 +81,7 @@ const { project, item, previous, next, back, lead } = Astro.props;
     border-left: 1px solid var(--line);
     padding-left: 0.9rem;
   }
-  .position b, .article-links span { color: var(--accent); }
+  .position b, .card-meta { color: var(--accent); }
   .back { color: var(--muted); padding-block: 0.85rem; }
   nav a:hover, nav a:focus-visible { color: var(--accent-dark); }
   h1 {
@@ -168,16 +176,39 @@ const { project, item, previous, next, back, lead } = Astro.props;
     margin-top: clamp(2.5rem, 5vw, 4rem);
     border-top: 1px solid var(--line);
     padding-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    font-weight: 650;
+  }
+  .experience-card {
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.4rem);
+    border: 1px solid var(--line);
+    border-radius: var(--figure-radius);
+    background: var(--paper-deep);
+    line-height: 1.55;
+    transition: border-color 180ms, color 180ms;
+  }
+  .experience-card:is(:hover, :focus-visible) { border-color: var(--accent); }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    margin-bottom: 0.65rem;
+  }
+  .count { color: var(--muted); font: 600 0.84rem var(--mono); }
+  .next { grid-column: 2; text-align: right; }
+  .next .card-meta { flex-direction: row-reverse; }
+  .article-links .back {
+    grid-column: 1 / -1;
+    justify-self: center;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    font-weight: 650;
-    line-height: 1.5;
+    gap: 0.5rem;
+    font-size: 0.9rem;
   }
-  .article-links .back { font-size: 0.9rem; flex-shrink: 0; }
-  .article-links span { display: block; font-size: 0.88rem; margin-bottom: 0.35rem; }
-  .next { text-align: right; }
   @media (max-width: 640px) {
     .article-body :global(:where(.article-visual)) { font-size: 0.88rem; }
     .article-body :global(.visual-comparison) { grid-template-columns: 1fr; }
@@ -187,7 +218,7 @@ const { project, item, previous, next, back, lead } = Astro.props;
     h1 { font-size: clamp(1.65rem, 7vw, 2.15rem); margin-block: 0.75rem; }
     header p { font-size: 1rem; }
     .article-body :global(h2) { font-size: 1.35rem; gap: 0.55rem; }
-    .article-links { flex-direction: column; align-items: stretch; gap: 1rem; }
-    .article-links .back { text-align: center; }
+    .article-links { grid-template-columns: 1fr; }
+    .next { grid-column: 1; }
   }
 </style>

@@ -1,0 +1,59 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  caption?: string;
+}
+const { label, title, caption } = Astro.props;
+---
+<figure class="article-visual">
+  <figcaption class="visual-heading">
+    <span>{label}</span>
+    <strong>{title}</strong>
+  </figcaption>
+  <slot />
+  {caption && <div class="visual-caption">{caption}</div>}
+</figure>
+
+<style>
+  figure { container-type: inline-size; font-variant-numeric: tabular-nums; }
+  figure :global(.visual-panel) {
+    padding: 1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--node-radius);
+    text-wrap: pretty;
+  }
+  figure :global(.visual-panel > strong:first-child) {
+    display: block;
+    color: var(--accent-dark);
+    margin-bottom: 0.5rem;
+  }
+  figure :global(.visual-comparison) { align-items: stretch; gap: 1rem; }
+  figure :global(.branch) {
+    display: grid;
+    grid-template-columns: minmax(7em, 1fr) 3fr;
+    align-items: center;
+    gap: 0.8rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+  figure :global(.branch > strong) { color: var(--accent-dark); }
+  figure :global(.branch:last-child) { padding-bottom: 0; }
+  figure :global(.down) {
+    text-align: center;
+    color: var(--accent);
+    line-height: 2rem;
+  }
+  figure :global(table) { width: 100%; border-collapse: collapse; text-align: right; }
+  figure :global(:is(th, td)) { padding: 0.8rem; border-bottom: 1px solid var(--line); }
+  figure :global(th:first-child) { text-align: left; }
+  figure :global(thead) { background: var(--paper); color: var(--muted); }
+  figure :global(tbody th) { font-weight: 550; }
+  figure :global(td) { white-space: nowrap; }
+  figure :global(td small) { display: block; font-weight: 650; color: var(--accent-dark); }
+  @container (max-width: 32rem) {
+    figure :global(.branch) { grid-template-columns: 1fr; gap: 0.45rem; }
+    figure :global(:is(th, td)) { padding: 0.65rem 0.25rem; font-size: 0.83rem; }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+
+export const lead = '여러 신청자의 시간 연장 요청이 동시에 발생할 수 있는 상황을 고려하여 그룹 단위로 요청 상태를 확인하고 변경하도록 구현했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>그룹 만남의 시간 연장 정책</h2>
+  <p>약속 시간에 맞춰 도착하기 어려운 신청자는 만남 시간의 연장을 요청할 수 있도록 구현했습니다.</p>
+  <p>시간 연장은 그룹 전체에 영향을 주므로 등록자만 승인하거나 거절할 수 있도록 했으며, 승인 시 만남 시간을 10분 연장하도록 구성했습니다.</p>
+  <ArticleFigure label="처리 흐름" title="그룹 시간 연장 요청">
+    <Flow steps={['신청자 연장 요청', '등록자 승인 또는 거절']} />
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="visual-comparison">
+      <div class="visual-panel"><strong>승인</strong>그룹 전체 만남 시간 10분 연장</div>
+      <div class="visual-panel"><strong>거절</strong>기존 만남 시간 유지</div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>여러 신청자의 요청이 겹치는 상황</h2>
+  <p>그룹 매칭에서는 여러 신청자가 같은 만남에 대한 연장을 요청할 수 있었습니다.</p>
+  <p>각 신청자의 매칭 상태만 확인하면 같은 그룹에서 중복된 연장 요청이 발생할 가능성이 있다고 판단했습니다.</p>
+  <ArticleFigure label="문제 상황" title="그룹 내 연장 요청 경합"
+    caption="두 신청자의 상태 확인 시점이 겹치면 같은 그룹에 연장 요청이 중복으로 등록될 수 있었습니다.">
+    <div class="visual-comparison">
+      {['신청자 A', '신청자 B'].map(person => (
+        <div class="visual-panel">
+          <strong>{person}</strong>
+          <Flow vertical steps={['연장 요청', '진행 중인 요청 없음 확인', '요청 등록 가능']} />
+        </div>
+      ))}
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>비관락을 이용한 그룹 단위 처리</h2>
+  <p>연장 여부를 판단하는 과정에서 상태를 확인하고 변경하는 작업이 함께 이루어져야 한다고 판단했습니다.</p>
+  <p>비관락은 다른 트랜잭션이 동시에 해당 데이터의 변경을 수행하지 못하도록 DB 행에 잠금을 설정하는 방식입니다.</p>
+  <p>같은 게시글에 연결된 <strong>활성 만남 인증 데이터를 비관락으로 조회</strong>한 후 기존 연장 요청 및 승인 상태를 확인하도록 구현했습니다.</p>
+  <p>여러 행을 잠그는 과정에서 잠금 순서가 달라지는 문제를 줄이기 위해 <strong>ID 오름차순</strong>으로 조회했습니다.</p>
+  <ArticleFigure label="개선 흐름" title="그룹 상태 확인과 연장 처리">
+    <Flow vertical steps={[
+      '연장 요청',
+      '같은 그룹의 활성 만남 인증 데이터 비관락 조회',
+      '기존 연장 요청 및 승인 상태 확인',
+      '요청 가능 여부 판단',
+      '그룹 전체에 연장 요청 상태 반영',
+    ]} />
+  </ArticleFigure>
+  <p>개별 신청자의 상태만 확인하는 대신 그룹 전체의 연장 상태를 확인하도록 구현했습니다. 동시 요청 및 연장 만료 처리와의 경합에 대해서는 추가적인 검증이 필요하다고 생각합니다.</p>
+</section>
