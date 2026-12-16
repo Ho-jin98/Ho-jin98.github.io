@@ -1,0 +1,206 @@
+---
+interface Props { applicants: string[] }
+const { applicants } = Astro.props;
+---
+
+<div class="simulation article-visual" data-verification role="group" aria-labelledby="simulation-title">
+  <div class="demo-heading">
+    <div class="visual-heading">
+      <span>시뮬레이션</span>
+      <h3 id="simulation-title">그룹 만남 인증 흐름</h3>
+    </div>
+    <button type="button" class="reset" data-reset>초기화</button>
+  </div>
+  <p>등록자와 신청자 3명이 정상적으로 인증을 완료하는 예시</p>
+  <p class="assumption">GPS 시간과 거리 조건을 충족했다고 가정합니다.</p>
+
+  <div class="progress" role="status" aria-live="polite" aria-atomic="true">
+    <strong data-group>그룹 만남 진행 중</strong>
+    <span>Match 완료 <b data-count>0 / {applicants.length}</b></span>
+    <div class="segments" aria-hidden="true">{applicants.map(() => <i></i>)}</div>
+    <span class="sr-only" data-announcement></span>
+  </div>
+
+  <div class="shared">
+    <button type="button" data-host>등록자 GPS 인증</button>
+    <button type="button" data-issue disabled>공통 QR 발급</button>
+  </div>
+  <div class="matches">
+    {applicants.map(id => (
+      <div class="participant" data-match={id} role="group" aria-label={`Match ${id}`}>
+        <div class="participant-label">
+          <strong>신청자 {id}</strong>
+          <span>Match {id} <b data-result>진행 중</b></span>
+        </div>
+        <span data-registered>등록자 GPS 미인증</span>
+        <button type="button" data-gps aria-label={`신청자 ${id} GPS 인증`}>GPS 인증</button>
+        <button type="button" data-qr aria-label={`신청자 ${id} QR 인증`} disabled>QR 인증</button>
+      </div>
+    ))}
+  </div>
+  <p class="hint" data-hint>모든 참여자가 GPS 인증을 마치면 공통 QR을 발급할 수 있습니다.</p>
+</div>
+<p class="visual-caption">정상 인증 흐름을 이해하기 위한 예시이며, 실제 GPS 측정, QR 유효시간 경과, 노쇼 및 이의제기 등 모든 예외 정책을 재현하지 않습니다.</p>
+
+<script>
+  function initVerification(root: HTMLElement) {
+    const host = root.querySelector<HTMLButtonElement>('[data-host]')!;
+    const issue = root.querySelector<HTMLButtonElement>('[data-issue]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const matches = [...root.querySelectorAll<HTMLElement>('[data-match]')].map(row => ({
+      id: row.dataset.match!,
+      gps: row.querySelector<HTMLButtonElement>('[data-gps]')!,
+      qr: row.querySelector<HTMLButtonElement>('[data-qr]')!,
+      registered: row.querySelector<HTMLElement>('[data-registered]')!,
+      result: row.querySelector<HTMLElement>('[data-result]')!,
+    }));
+    const segments = root.querySelectorAll('.segments i');
+    const gpsDone = new Set<string>();
+    const completed = new Set<string>();
+    let registered = false;
+    let issued = false;
+
+    function action(button: HTMLButtonElement, label: string, done: boolean, enabled = true, owner = '') {
+      button.textContent = done ? label + ' 완료' : label;
+      button.setAttribute('aria-label', owner + button.textContent);
+      button.disabled = done || !enabled;
+      button.classList.toggle('done', done);
+    }
+
+    function render(message: string) {
+      const ready = registered && gpsDone.size === matches.length;
+      const finished = completed.size === matches.length;
+      action(host, '등록자 GPS 인증', registered);
+      action(issue, '공통 QR 발급', issued, ready);
+      for (const match of matches) {
+        const done = completed.has(match.id);
+        const owner = `신청자 ${match.id} `;
+        match.registered.textContent = registered ? '등록자 GPS 완료' : '등록자 GPS 미인증';
+        match.registered.classList.toggle('done', registered);
+        action(match.gps, 'GPS 인증', gpsDone.has(match.id), true, owner);
+        action(match.qr, 'QR 인증', done, issued, owner);
+        match.result.textContent = done ? '완료' : '진행 중';
+        match.result.classList.toggle('done', done);
+      }
+      segments.forEach((segment, index) => segment.classList.toggle('filled', index < completed.size));
+      root.querySelector('[data-count]')!.textContent = `${completed.size} / ${matches.length}`;
+      root.querySelector('[data-group]')!.textContent = finished ? '그룹 만남 완료' : '그룹 만남 진행 중';
+      const hint = finished ? '모든 Match가 완료되었습니다.'
+        : issued ? '신청자별로 QR 인증을 진행하세요.'
+        : ready ? '모든 참여자가 GPS 인증을 마쳤습니다. 공통 QR을 발급하세요.'
+        : '모든 참여자가 GPS 인증을 마치면 공통 QR을 발급할 수 있습니다.';
+      root.querySelector('[data-hint]')!.textContent = hint;
+      root.querySelector('[data-announcement]')!.textContent = message + ' ' + hint;
+    }
+
+    function bind(button: HTMLButtonElement, update: () => string) {
+      button.addEventListener('click', event => {
+        render(update());
+        // A completed action becomes disabled. Keep keyboard focus on the next available action.
+        if (event.detail === 0) {
+          const next = root.querySelector<HTMLButtonElement>('button:enabled:not([data-reset])');
+          (next ?? reset).focus();
+        }
+      });
+    }
+
+    bind(host, () => {
+      registered = true;
+      return '모든 Match에 등록자 GPS 인증이 반영되었습니다.';
+    });
+    for (const match of matches) {
+      bind(match.gps, () => {
+        gpsDone.add(match.id);
+        return `신청자 ${match.id} GPS 인증 완료.`;
+      });
+      bind(match.qr, () => {
+        completed.add(match.id);
+        return `신청자 ${match.id} QR 인증 및 Match 완료.`;
+      });
+    }
+    bind(issue, () => {
+      issued = true;
+      return '공통 QR 발급 완료.';
+    });
+    bind(reset, () => {
+      registered = issued = false;
+      gpsDone.clear();
+      completed.clear();
+      return '초기화되었습니다.';
+    });
+  }
+  document.querySelectorAll<HTMLElement>('[data-verification]').forEach(initVerification);
+</script>
+
+<style>
+  .simulation.article-visual { font-size: 1rem; line-height: 1.6; }
+  .demo-heading, .progress, .participant-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  p { margin: 0.65rem 0 0; text-wrap: pretty; }
+  .demo-heading + p { text-wrap: balance; }
+  .assumption, .hint, .participant-label span, [data-registered] {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .assumption { margin-top: 0.15rem; }
+  .progress { flex-wrap: wrap; margin: 1.6rem 0; }
+  .progress span { font-size: 0.9rem; }
+  .progress b { white-space: nowrap; font: 700 1.1rem var(--mono); margin-left: 0.4rem; color: var(--accent); }
+  .segments, .shared { display: flex; width: 100%; gap: 0.55rem; }
+  .segments i { flex: 1; height: 0.35rem; background: var(--line); border-radius: 1rem; transition: background 250ms; }
+  .segments .filled { background: var(--accent); }
+  button {
+    min-height: 2.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 0.5rem;
+    color: var(--accent-dark);
+    background: var(--paper-deep);
+    font-weight: 650;
+    font-size: 0.94rem;
+    line-height: 1.35;
+    padding: 0.6rem 0.4rem;
+    cursor: pointer;
+    scroll-margin-block: calc(var(--header-height) + 1rem) 1rem;
+    transition: background 180ms, color 180ms, border-color 180ms;
+  }
+  .reset { border-color: var(--line); padding-inline: 0.9rem; color: var(--muted); flex-shrink: 0; }
+  .shared button { flex: 1; }
+  .shared button:enabled { color: var(--on-accent); background: var(--accent); }
+  button:enabled:is(:hover, :focus-visible) {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: var(--on-accent);
+  }
+  button:disabled { background: var(--paper); border-color: var(--line); color: var(--color-label); cursor: default; }
+  button.done { background: var(--accent-soft); border-color: transparent; }
+  .simulation .done { color: var(--accent-dark); font-weight: 650; }
+  .matches { border-block: 1px solid var(--line); margin-block: 1.4rem 1rem; }
+  .participant {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr 1fr;
+    align-items: center;
+    gap: 0.65rem;
+    padding-block: 1rem;
+  }
+  .participant + .participant { border-top: 1px solid var(--line); }
+  .participant-label { flex-direction: column; gap: 0.05rem; align-items: start; }
+  [data-result] { font-weight: 500; white-space: nowrap; }
+  [data-registered], .participant-label span, .hint, .assumption { text-wrap: balance; }
+  @media (max-width: 350px) {
+    .shared { flex-direction: column; }
+  }
+  @media (max-width: 640px) {
+    .simulation.article-visual { font-size: 0.95rem; }
+    .progress { margin: 1rem 0; }
+    .participant { grid-template-columns: 1fr 1fr; }
+    .participant-label span, [data-registered], .progress span { font-size: 0.82rem; }
+    [data-registered] { text-align: right; }
+    button { font-size: 0.86rem; }
+    .reset { padding-inline: 0.65rem; }
+    .shared button { min-height: 3.5rem; }
+  }
+</style>

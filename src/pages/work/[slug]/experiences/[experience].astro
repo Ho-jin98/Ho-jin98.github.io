@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import SiteHeader from '../../../../components/SiteHeader.astro';
+import ExperienceArticle from '../../../../layouts/ExperienceArticle.astro';
+import * as gpsQr from '../../../../components/experiences/GpsQrVerification.astro';
 import { work } from '../../../../data/experiences';
 
 export function getStaticPaths() {
@@ -11,19 +13,33 @@ export function getStaticPaths() {
 }
 
 const { project, item, previous, next } = Astro.props;
+const articles = new Map([['hankkipot/gps-qr-verification', gpsQr]]);
+const article = articles.get(`${project.slug}/${item.slug}`);
+const Content = article?.default;
 const back = `${project.href}?experience=${item.slug}#experiences`;
 ---
-<BaseLayout title={`${item.title} — ${project.landingTitle}`} description={item.title} theme="light" bodyClass="experience-page">
+<BaseLayout
+  title={`${item.title} — ${project.landingTitle}`}
+  description={article?.lead ?? item.title}
+  theme="light"
+  bodyClass={article ? 'experience-page reading-page' : 'experience-page'}
+>
   <SiteHeader />
-  <main class="experience-detail">
-    <p>{project.landingTitle} <span> / {item.number}</span></p>
-    <h1>{item.title}</h1>
-    <nav aria-label="개발 경험 탐색">
-      <a class="magnetic" href={back}>주요 개발 경험 목록으로 돌아가기</a>
-      {previous && <a class="magnetic" href={previous.href}>← 이전 경험</a>}
-      {next && <a class="magnetic" href={next.href}>다음 경험 →</a>}
-    </nav>
-  </main>
+  {Content && article ? (
+    <ExperienceArticle {project} {item} {previous} {next} {back} lead={article.lead}>
+      <Content />
+    </ExperienceArticle>
+  ) : (
+    <main class="experience-detail">
+      <p>{project.landingTitle} <span> / {item.number}</span></p>
+      <h1>{item.title}</h1>
+      <nav aria-label="개발 경험 탐색">
+        <a class="magnetic" href={back}>주요 개발 경험 목록으로 돌아가기</a>
+        {previous && <a class="magnetic" href={previous.href}>← 이전 경험</a>}
+        {next && <a class="magnetic" href={next.href}>다음 경험 →</a>}
+      </nav>
+    </main>
+  )}
 </BaseLayout>
 
 <script>
