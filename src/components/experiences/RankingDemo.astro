@@ -1,0 +1,76 @@
+---
+import Simulation from './Simulation.astro';
+---
+<Simulation
+  title="검색과 주문의 집계 정책 비교"
+  note="같은 사용자가 5분 안에 같은 메뉴를 검색하거나 주문합니다. 주문 한 건에는 해당 메뉴 항목이 하나씩 포함됩니다."
+  caption="동일 사용자와 동일 메뉴의 5분 이내 행동을 가정한 집계 정책 비교 예시입니다. 실제 Redis 데이터 및 Kafka 이벤트를 처리하지 않습니다."
+>
+  <div data-ranking>
+    <div class="controls">
+      <button type="button" data-search>검색</button>
+      <button type="button" data-order>주문</button>
+    </div>
+    <div role="status" aria-atomic="true">
+      <small>최근 처리 결과</small>
+      <strong data-action>검색 또는 주문을 선택해 보세요.</strong>
+      <div data-counts>검색 0회 · 주문 0회</div>
+      <div class="scores">
+        {['기존 정책', '개선 정책'].map(policy => (
+          <div class="visual-node">
+            {policy}
+            <span data-score>0점</span>
+            <div data-detail>요청 대기</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</Simulation>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-ranking]');
+  if (demo) {
+    const action = demo.querySelector('[data-action]')!;
+    const counts = demo.querySelector('[data-counts]')!;
+    const [before, after] = demo.querySelectorAll('[data-score]');
+    const [oldDetail, newDetail] = demo.querySelectorAll('[data-detail]');
+    let searches = 0;
+    let orders = 0;
+
+    function render(title: string, oldResult: string, newResult: string) {
+      action.textContent = title;
+      counts.textContent = '검색 ' + searches + '회 · 주문 ' + orders + '회';
+      before.textContent = Math.min(orders, 1) + '점';
+      after.textContent = (Math.min(searches, 1) + orders) + '점';
+      oldDetail.textContent = oldResult;
+      newDetail.textContent = newResult;
+    }
+
+    demo.querySelector('[data-search]')!.addEventListener('click', () => {
+      searches++;
+      render('검색', '검색 집계 미연결 / +0점', searches === 1 ? '첫 검색 +1점' : '5분 중복 제한 / +0점');
+    });
+    demo.querySelector('[data-order]')!.addEventListener('click', () => {
+      orders++;
+      render('주문', orders === 1 ? '첫 주문 +1점' : '5분 중복 제한 / +0점', '메뉴 항목 +1점');
+    });
+    demo.closest('form')!.addEventListener('reset', () => {
+      searches = orders = 0;
+      render('검색 또는 주문을 선택해 보세요.', '요청 대기', '요청 대기');
+    });
+  }
+</script>
+
+<style>
+  [data-ranking] { margin-top: 1.25rem; }
+  [data-action] { display: block; font-size: 1.15rem; color: var(--ink); }
+  [data-counts], [data-detail] { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+  .scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 1rem; }
+  .scores .visual-node { padding: 0.9rem 0.35rem; text-align: center; color: var(--ink); background: var(--paper-deep); }
+  [data-score] { display: block; font-size: 1.5rem; color: var(--accent); }
+  .visual-node:first-child [data-score] { color: var(--muted); }
+  @media (max-width: 420px) {
+    [data-detail] { font-size: 0.82rem; }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+export const lead = '동일 메뉴의 중복 요청은 하나의 주문 항목으로 합산하고, 주문 당시의 단가를 별도로 저장하여 과거 주문 데이터를 유지하도록 구성했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>동일 메뉴의 중복 주문 항목</h2>
+  <p>주문 요청에는 여러 메뉴와 각각의 주문 수량이 포함되었습니다.</p>
+  <p>동일 메뉴가 하나의 요청에 여러 번 포함되는 경우 각각의 주문 항목을 생성하기보다는 메뉴별 수량을 합산하는 것이 적절하다고 판단했습니다.</p>
+  <ArticleFigure label="처리 방식 비교" title="동일 메뉴의 주문 수량 합산">
+    <div class="request">
+      <strong>요청 데이터</strong>
+      <span>아메리카노 2개</span><span>아메리카노 3개</span><span>카페라떼 1개</span>
+    </div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="visual-comparison">
+      <div class="visual-panel">
+        <strong>기존 방식 · 주문 항목 3개</strong>
+        <div class="visual-node">아메리카노 2개</div>
+        <div class="visual-node">아메리카노 3개</div>
+        <div class="visual-node">카페라떼 1개</div>
+      </div>
+      <div class="visual-panel">
+        <strong>개선 방식 · 주문 항목 2개</strong>
+        <div class="visual-node merged">아메리카노 5개 <span>2개 + 3개</span></div>
+        <div class="visual-node">카페라떼 1개</div>
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>주문 항목의 중복 저장 제한</h2>
+  <p><strong>메뉴 ID를 기준으로 수량을 합산</strong>한 후 주문 항목을 생성하도록 변경했습니다.</p>
+  <p>애플리케이션의 수량 합산 로직과 함께 동일 주문에 동일 메뉴가 중복 저장되지 않도록 <strong>주문 ID와 메뉴 ID의 복합 유일성 제약</strong>을 엔터티 매핑에 적용했습니다.</p>
+  <ArticleFigure label="데이터 무결성" title="주문과 메뉴의 복합 유일성">
+    <table>
+      <thead><tr><th scope="col">주문 ID</th><th scope="col">메뉴 ID</th><th scope="col">저장 정책</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">동일</th><td>동일</td><td>중복 저장 제한</td></tr>
+        <tr><th scope="row">동일</th><td>다름</td><td>저장 가능</td></tr>
+        <tr><th scope="row">다름</th><td>동일</td><td>저장 가능</td></tr>
+      </tbody>
+    </table>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>주문 당시 단가 보존</h2>
+  <p>메뉴 가격은 이후 변경될 수 있으므로 주문 내역을 현재 메뉴 가격으로 계산하면 과거 거래 금액이 달라질 수 있었습니다.</p>
+  <p>주문 생성 시 서버에서 조회한 메뉴 단가를 <strong>주문 항목에 별도로 저장</strong>하고, 해당 단가와 수량을 기준으로 주문 총액을 계산하도록 구성했습니다.</p>
+  <ArticleFigure label="거래 금액 비교" title="메뉴 가격 변경 이후의 주문 내역"
+    caption="주문 당시의 단가와 금액이 유지되는 구조를 설명하기 위한 가상의 거래 예시입니다.">
+    <div class="visual-comparison">
+      <div class="visual-panel">
+        <strong>주문 당시</strong>
+        <div>메뉴 단가 3,000P × 수량 2개</div>
+        <div>주문 금액 <b>6,000P</b></div>
+      </div>
+      <div class="visual-panel">
+        <strong>가격 변경 이후</strong>
+        <div>현재 단가 3,500P × 2개 = 7,000P</div>
+        <div>기존 주문에 저장된 금액 <b>6,000P</b></div>
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-04">
+  <h2 id="part-04"><span>04</span>관련 테스트 작성</h2>
+  <p>동일 메뉴의 수량 합산, 중복이 없는 주문 항목 생성, 주문 총액 계산에 대한 단위 테스트를 작성했습니다.</p>
+  <ArticleFigure label="단위 테스트 작성" title="주문 항목 생성 및 금액 계산 검증 항목"
+    caption="단위 테스트에 작성한 검증 항목과 기대 결과입니다.">
+    <table>
+      <thead><tr><th scope="col">검증 항목</th><th scope="col">기대 결과</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">동일 메뉴 수량 합산</th><td>2개 + 3개 = 5개</td></tr>
+        <tr><th scope="row">중복 없는 메뉴 요청</th><td>각 메뉴의 주문 항목 생성</td></tr>
+        <tr><th scope="row">주문 총액 계산</th><td><span class="term">3,000P × 2</span> <span class="term">+ 4,000P × 1</span> <span class="term">= 10,000P</span></td></tr>
+      </tbody>
+    </table>
+  </ArticleFigure>
+</section>
+
+<style>
+  .request { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; }
+  .request strong { flex-basis: 100%; text-align: center; color: var(--accent-dark); }
+  .visual-node { padding: 0.65rem; background: var(--paper-deep); text-align: center; }
+  .visual-node + .visual-node { margin-top: 0.5rem; }
+  .merged { display: grid; align-content: center; min-height: calc(3.1em + 3.1rem + 4px); border-color: var(--wire); font-weight: 650; }
+  .merged span, b { color: var(--accent-dark); }
+  b { white-space: nowrap; }
+  section table td { white-space: normal; text-wrap: balance; }
+  @container (max-width: 28rem) {
+    .request { flex-direction: column; text-align: center; }
+    .merged { min-height: 0; }
+  }
+</style>

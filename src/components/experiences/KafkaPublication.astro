@@ -1,0 +1,102 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+
+export const lead = 'DB 커밋 이후 Kafka 이벤트를 발행하도록 변경하고, Consumer의 처리 범위와 재시도 및 실패 메시지 격리 방식을 구성했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>주문 트랜잭션과 이벤트 발행 시점</h2>
+  <p>주문 생성 이후 주문 상태 변경과 인기 메뉴 집계를 비동기로 처리하기 위해 Kafka를 사용했습니다.</p>
+  <p>초기에는 주문 트랜잭션 내부에서 Kafka Producer를 직접 호출했습니다.</p>
+  <p>이 구조에서는 Kafka 전송 요청이 이루어진 이후 DB 트랜잭션이 롤백될 경우, 실제로 저장되지 않은 주문에 대한 이벤트가 전달될 가능성이 있었습니다.</p>
+  <ArticleFigure label="기존 발행 구조" title="DB 커밋 이전의 Kafka 전송 요청"
+    caption="DB 롤백 시 주문은 저장되지 않아도 이미 전송을 요청한 이벤트는 남을 수 있었습니다.">
+    <Flow steps={['주문 트랜잭션 시작', '주문 저장', 'Kafka 전송 요청', 'DB 커밋 시도']} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>AFTER_COMMIT을 이용한 발행 시점 변경</h2>
+  <p>주문 정보가 DB에 정상적으로 반영된 이후 후속 처리를 시작하도록 이벤트 발행 시점을 변경했습니다.</p>
+  <p>주문 트랜잭션 내부에서는 Spring의 내부 이벤트를 발행하고, AFTER_COMMIT을 사용하여 <strong>트랜잭션 커밋 이후</strong> Kafka Producer를 호출하도록 구현했습니다.</p>
+  <ArticleFigure label="개선 발행 구조" title="DB 커밋 이후 Kafka 전송">
+    <div class="visual-panel">
+      <strong>주문 트랜잭션</strong>
+      <Flow steps={['주문 저장', 'Spring 내부 이벤트 발행']} />
+    </div>
+    <div class="down" aria-hidden="true">↓</div>
+    <Flow steps={['트랜잭션 결과 확인']} />
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="visual-comparison">
+      <div class="visual-panel">
+        <strong>커밋 성공</strong>
+        <Flow vertical steps={['AFTER_COMMIT 이벤트 처리', 'Kafka 전송 요청']} />
+      </div>
+      <div class="visual-panel">
+        <strong>롤백</strong>
+        <Flow vertical steps={['AFTER_COMMIT 리스너 실행되지 않음', '해당 Kafka 전송 요청 없음']} />
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>Consumer의 처리 범위 구분</h2>
+  <p>Consumer에서는 주문 상태를 완료로 변경하고 인기 메뉴 점수를 증가시키는 작업을 수행했습니다.</p>
+  <p>DB 트랜잭션 안에서 Redis 작업까지 수행하던 구조에서 주문 상태 변경에 필요한 DB 트랜잭션과 Redis 집계 처리를 구분하도록 변경했습니다.</p>
+  <p><strong>이미 완료된 주문의 상태는 다시 변경하지 않도록</strong> 구성했습니다.</p>
+  <ArticleFigure label="소비 처리 흐름" title="주문 완료와 인기 메뉴 집계의 처리 범위"
+    caption="이미 완료된 주문의 상태 변경을 건너뛰어도 인기 메뉴 집계는 다시 실행될 수 있습니다.">
+    <Flow steps={['Kafka 주문 이벤트 수신']} />
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="visual-panel">
+      <strong>DB 트랜잭션</strong>
+      <Flow steps={['주문 상태 확인', '필요한 경우 주문 완료 처리']} />
+    </div>
+    <div class="down" aria-hidden="true">↓</div>
+    <Flow vertical steps={['DB 트랜잭션 종료', 'Redis 인기 메뉴 점수 증가']} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-04">
+  <h2 id="part-04"><span>04</span>재시도 및 실패 메시지 처리</h2>
+  <p>일시적인 오류로 Consumer의 메시지 처리가 실패하는 경우를 고려하여 재시도 정책을 적용했습니다.</p>
+  <p>재시도 대상 예외에 대해서는 <strong>1초 간격으로 최대 2회</strong> 재시도하도록 설정했습니다.</p>
+  <p>이후에도 처리에 실패한 메시지는 DLT(Dead Letter Topic)로 전달하도록 구성했습니다.</p>
+  <ArticleFigure label="실패 대응 흐름" title="Consumer 처리 실패 시 재시도"
+    caption="재시도 대상 예외가 발생하면 최초 1회와 재시도 2회를 합해 최대 3회 시도합니다. DLT는 Consumer가 처리하지 못한 메시지를 별도로 보관하는 토픽입니다.">
+    <div class="attempts">
+      {['최초 처리 시도', '1초 후 첫 번째 재시도', '1초 후 두 번째 재시도'].map((step, index) => (
+        <Fragment>
+          {index > 0 && <div class="down">실패 ↓</div>}
+          <div class="visual-node">{step}</div>
+          <span>성공 → 정상 처리 종료</span>
+        </Fragment>
+      ))}
+      <div class="down">최종 실패 ↓</div>
+      <div class="visual-node">DLT로 전달</div>
+    </div>
+  </ArticleFigure>
+  <p>DB 커밋 이후 Kafka 전송에 실패하는 경우와 동일한 주문 이벤트가 다시 전달되어 인기 점수가 중복으로 집계되는 경우에 대해서는 추가적인 개선이 필요하다고 생각합니다.</p>
+</section>
+
+<style>
+  .attempts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.2rem;
+    align-items: center;
+    text-align: center;
+    font-weight: 600;
+  }
+  .attempts .visual-node, .attempts .down { grid-column: 1; }
+  .attempts .visual-node { padding: 0.85rem 0.35rem; }
+  .attempts span { color: var(--muted); text-wrap: balance; }
+  .attempts .down { font-size: 0.9em; }
+  .attempts .visual-node:last-child { border-color: var(--wire); color: var(--accent-dark); }
+  @container (max-width: 28rem) {
+    .attempts { column-gap: 0.5rem; grid-template-columns: 1.25fr 1fr; }
+    .attempts span { font-size: 0.88em; }
+  }
+</style>

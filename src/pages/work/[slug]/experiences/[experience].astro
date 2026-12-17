@@ -10,6 +10,13 @@ import * as serviceDependencies from '../../../../components/experiences/Service
 import * as noShowBatchQueries from '../../../../components/experiences/NoShowBatchQueries.astro';
 import * as postQueryPlan from '../../../../components/experiences/PostQueryPlan.astro';
 import * as gpsPrecision from '../../../../components/experiences/GpsPrecision.astro';
+import * as pointConcurrency from '../../../../components/experiences/PointConcurrency.astro';
+import * as lockCommitOrder from '../../../../components/experiences/LockCommitOrder.astro';
+import * as pointHistory from '../../../../components/experiences/PointHistory.astro';
+import * as kafkaPublication from '../../../../components/experiences/KafkaPublication.astro';
+import * as menuRanking from '../../../../components/experiences/MenuRanking.astro';
+import * as orderIntegrity from '../../../../components/experiences/OrderIntegrity.astro';
+import * as jpaAuditing from '../../../../components/experiences/JpaAuditing.astro';
 import { work } from '../../../../data/experiences';
 
 export function getStaticPaths() {
@@ -29,6 +36,13 @@ const articles = new Map<string, { default: typeof gpsQr.default; lead: string }
   ['hankkipot/no-show-batch-queries', noShowBatchQueries],
   ['hankkipot/post-query-plan', postQueryPlan],
   ['hankkipot/gps-precision', gpsPrecision],
+  ['k-server/point-concurrency', pointConcurrency],
+  ['k-server/lock-commit-order', lockCommitOrder],
+  ['k-server/point-history', pointHistory],
+  ['k-server/kafka-publication', kafkaPublication],
+  ['k-server/menu-ranking', menuRanking],
+  ['k-server/order-integrity', orderIntegrity],
+  ['k-server/jpa-auditing', jpaAuditing],
 ]);
 const article = articles.get(`${project.slug}/${item.slug}`);
 const Content = article?.default;

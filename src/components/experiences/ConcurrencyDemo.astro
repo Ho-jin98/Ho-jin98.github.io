@@ -1,0 +1,148 @@
+---
+import Simulation from './Simulation.astro';
+
+const modes = ['동시 변경 제어 미적용', '공통 User 행 비관락 적용'];
+---
+<Simulation
+  title="동시 요청에 따른 잔액 변경"
+  note="초기 잔액 9,000P에서 주문으로 3,000P를 차감하고 충전으로 1,000P를 더합니다."
+  caption="동일한 잔액을 변경하는 요청의 처리 순서를 설명하기 위한 가상의 예시이며, 실제 DB 트랜잭션을 실행하거나 동시성 테스트를 수행하지 않습니다."
+>
+  <div data-concurrency>
+    <fieldset>
+      <legend>비교 방식</legend>
+      <div class="controls">
+        {modes.map((name, index) => (
+          <label><input type="radio" name="mode" value={index} checked={index === 0} />{name}</label>
+        ))}
+      </div>
+    </fieldset>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="balance">현재 DB 잔액 <strong data-db>9,000P</strong></div>
+      <div class="requests">
+        {['주문 요청 A', '충전 요청 B'].map((name, index) => (
+          <div class="visual-node">
+            <div>{name}</div>
+            <small>{index === 0 ? '−3,000P' : '+1,000P'}</small>
+            <div data-state>요청 대기</div>
+            <div class="read">조회값 <span data-read>—</span></div>
+          </div>
+        ))}
+      </div>
+      <div class="step"><span data-step>처리 대기</span><span data-count>0 / 4단계</span></div>
+      <progress aria-label="처리 진행률" value="0" max="4"></progress>
+    </div>
+    <div class="controls"><button type="button">요청 실행</button></div>
+    <div role="status" aria-atomic="true">
+      <strong data-result>처리 순서 확인</strong>
+      <p data-description>요청을 실행하면 한 단계씩 진행됩니다.</p>
+    </div>
+  </div>
+</Simulation>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-concurrency]');
+  if (demo) {
+    const form = demo.closest('form')!;
+    const button = demo.querySelector('button')!;
+    const progress = demo.querySelector('progress')!;
+    const db = demo.querySelector('[data-db]')!;
+    const states = demo.querySelectorAll('[data-state]');
+    const reads = demo.querySelectorAll('[data-read]');
+    const step = demo.querySelector('[data-step]')!;
+    const count = demo.querySelector('[data-count]')!;
+    const result = demo.querySelector('[data-result]')!;
+    const description = demo.querySelector('[data-description]')!;
+    const initial = {
+      title: '처리 대기', balance: 9000,
+      order: '요청 대기', charge: '요청 대기',
+      orderRead: 0, chargeRead: 0,
+      detail: '요청을 실행하면 한 단계씩 진행됩니다.',
+    };
+    const orderRead = { ...initial, title: '주문 잔액 조회', order: '조회 완료', orderRead: 9000 };
+    const scenarios = [
+      [
+        initial,
+        { ...orderRead, detail: '주문 요청 A가 현재 DB 잔액 9,000P를 조회했습니다.' },
+        { ...orderRead, title: '충전 잔액 조회', charge: '조회 완료', chargeRead: 9000,
+          detail: '충전 요청 B도 주문이 반영되기 전의 9,000P를 조회했습니다.' },
+        { ...orderRead, title: '주문 저장 및 커밋', balance: 6000, order: '커밋 완료', charge: '기존 조회값 유지', chargeRead: 9000,
+          detail: '주문으로 3,000P가 차감됐지만 충전 요청 B의 조회값은 여전히 9,000P입니다.' },
+        { ...orderRead, title: '충전 저장 및 커밋', balance: 10000, order: '커밋 완료', charge: '커밋 완료', chargeRead: 9000,
+          detail: '충전 요청이 기존 조회값을 사용하면서 주문의 차감 결과를 덮어썼습니다.' },
+      ],
+      [
+        initial,
+        { ...initial, title: '주문 잠금 획득', order: '잠금 획득',
+          detail: '주문 요청 A가 User 행을 잠갔습니다. 아직 잔액을 조회하지 않았습니다.' },
+        { ...orderRead, charge: '잠금 대기',
+          detail: '주문 요청 A가 9,000P를 조회하는 동안 충전 요청 B는 같은 User 행의 잠금 해제를 기다립니다.' },
+        { ...orderRead, title: '주문 커밋 및 잠금 해제', balance: 6000, order: '커밋 완료', charge: '잠금 획득 전',
+          detail: '주문 요청 A가 3,000P를 차감하고 커밋해 User 행의 잠금이 풀렸습니다.' },
+        { ...orderRead, title: '충전 잠금 획득 및 조회', balance: 6000, order: '커밋 완료', charge: '잠금 획득 및 조회', chargeRead: 6000,
+          detail: '충전 요청 B가 같은 User 행을 잠그고 주문이 반영된 6,000P를 조회했습니다.' },
+        { ...orderRead, title: '충전 저장 및 커밋', balance: 7000, order: '커밋 완료', charge: '커밋 완료', chargeRead: 6000,
+          detail: '충전 요청이 잠금 해제 이후 변경된 잔액을 조회하여 두 거래가 모두 반영되었습니다.' },
+      ],
+    ];
+    const points = (amount: number) => amount.toLocaleString('ko-KR') + 'P';
+
+    function render(index: number) {
+      const steps = scenarios[Number(new FormData(form).get('mode'))];
+      const current = steps[index];
+      const finished = index === steps.length - 1;
+      db.textContent = points(current.balance);
+      states[0].textContent = current.order;
+      states[1].textContent = current.charge;
+      reads[0].textContent = current.orderRead ? points(current.orderRead) : '—';
+      reads[1].textContent = current.chargeRead ? points(current.chargeRead) : '—';
+      progress.max = steps.length - 1;
+      progress.value = index;
+      step.textContent = current.title;
+      count.textContent = index + ' / ' + progress.max + '단계';
+      button.disabled = finished;
+      button.textContent = finished ? '처리 완료' : index ? '다음 처리 단계' : '요청 실행';
+      const matches = current.balance === 7000;
+      result.classList.toggle('mismatch', finished && !matches);
+      result.textContent = finished
+        ? '기대 잔액 7,000P와 ' + (matches ? '일치' : '불일치')
+        : index ? '현재 처리 내용' : '처리 순서 확인';
+      description.textContent = current.detail;
+    }
+
+    button.addEventListener('click', () => render(progress.value + 1));
+    form.addEventListener('change', () => render(0));
+    form.addEventListener('reset', () => queueMicrotask(() => render(0)));
+    render(0);
+  }
+</script>
+
+<style>
+  fieldset { padding: 0; border: 0; margin: 1.25rem 0 0.8rem; min-width: 0; }
+  legend { padding: 0; font-weight: 650; }
+  label { text-align: center; text-wrap: balance; }
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  [data-concurrency] { font-variant-numeric: tabular-nums; }
+  .balance, .step { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; font-weight: 650; }
+  .balance { margin: 1rem 0; }
+  .balance strong { font-size: 1.55rem; color: var(--accent); }
+  .requests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .requests > div { padding: 0.85rem 0.35rem; text-align: center; font-weight: 650; }
+  small, .read, [data-count] { color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+  [data-state] { margin-top: 0.6rem; color: var(--accent-dark); }
+  [data-read], [data-count] { white-space: nowrap; }
+  .step { margin-top: 1rem; font-size: 0.95rem; }
+  progress { display: block; width: 100%; height: 0.55rem; accent-color: var(--accent); margin: 0.5rem 0 1rem; }
+  .controls button:disabled { background: var(--paper); border-color: var(--line); color: var(--muted); cursor: default; }
+  [data-concurrency] [role="status"] { min-height: 7rem; }
+  .mismatch { color: #a34b12; }
+  p { margin: 0.35rem 0 0; font-size: 0.94rem; color: var(--muted); font-weight: 450; text-wrap: pretty; }
+  @media (max-width: 520px) {
+    .requests { gap: 0.5rem; font-size: 0.88rem; }
+    [data-state] { min-height: 3.1em; display: grid; align-items: center; }
+    .read, [data-count] { font-size: 0.82rem; }
+    [data-concurrency] [role="status"] { min-height: 10rem; }
+    fieldset .controls { flex-direction: column; align-items: stretch; }
+    fieldset .controls > label { flex: auto; }
+  }
+</style>
