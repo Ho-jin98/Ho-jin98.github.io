@@ -3,7 +3,6 @@ import { projects } from './portfolio';
 interface Entry {
   slug: string;
   title: string;
-  content?: string;
 }
 
 interface Overview {

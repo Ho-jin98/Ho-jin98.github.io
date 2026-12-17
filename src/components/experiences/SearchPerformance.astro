@@ -2,7 +2,7 @@
 import ArticleFigure from './ArticleFigure.astro';
 import Metrics from './Metrics.astro';
 ---
-<section class="benchmark" aria-labelledby="benchmark-title">
+<section id="search-performance" class="benchmark" aria-labelledby="benchmark-title">
   <div class="intro">
     <h2 id="benchmark-title">통합 검색 성능 검증</h2>
     <p>팀 로컬 환경에서 진행한 통합 검색 부하 테스트</p>
@@ -64,7 +64,11 @@ import Metrics from './Metrics.astro';
 </section>
 
 <style>
-  .benchmark { border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .benchmark {
+    scroll-margin-top: var(--header-height);
+    border-top: 1px solid var(--line);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
   .intro { border-left: 3px solid var(--accent); padding-left: 1rem; }
   .intro #benchmark-title { margin-bottom: 0.35rem; }
   .intro p { margin: 0; color: var(--muted); text-wrap: balance; }

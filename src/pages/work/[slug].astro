@@ -67,6 +67,42 @@ const { project } = Astro.props;
   import { initDeck } from '../../scripts/deck';
   import { initPicker } from '../../scripts/picker';
 
+  // Old case-study fragments only exist in the browser, not in the static route.
+  const legacySections = new Map([
+    ['/work/hankkipot#problem', '#overview'],
+    ['/work/hankkipot#gps-verification', 'gps-qr-verification'],
+    ['/work/hankkipot#qr-completion', 'gps-qr-verification'],
+    ['/work/hankkipot#reliability', '#experiences'],
+    ['/work/hankkipot#demo', '#experiences'],
+    ['/work/k-server#order-flow', '#overview'],
+    ['/work/k-server#order-point-consistency', 'point-concurrency'],
+    ['/work/k-server#kafka-boundary', 'kafka-publication'],
+    ['/work/k-server#additional-design', '#experiences'],
+    ['/work/k-server#limits', '#experiences'],
+    ['/work/readys7#problem', '#overview'],
+    ['/work/readys7#search-cache', 'search-cache'],
+    ['/work/readys7#cache-consistency', '#experiences'],
+    ['/work/readys7#result', 'parallel-search#search-performance'],
+    ['/work/readys7#demo', '#experiences'],
+  ]);
+
+  function resolveLegacySection() {
+    const path = location.pathname.replace(/\/$/, '');
+    const target = legacySections.get(path + location.hash);
+    if (!target) return;
+    if (target.startsWith('#')) {
+      history.replaceState(history.state, '', target);
+    } else {
+      const url = new URL(`${path}/experiences/${target}`, location.origin);
+      url.search = location.search;
+      location.replace(url);
+    }
+  }
+
+  // Normalize before the deck reads the fragment, including same-page hash changes.
+  resolveLegacySection();
+  window.addEventListener('hashchange', resolveLegacySection);
+
   const deck = document.querySelector<HTMLElement>('[data-work]')!;
   const previous = document.querySelector<HTMLButtonElement>('[data-previous]')!;
   const picker = initPicker(deck.querySelector<HTMLElement>('#experiences')!, () => previous.click());
