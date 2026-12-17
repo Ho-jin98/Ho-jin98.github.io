@@ -11,8 +11,8 @@ const isAboutPage = pathname === '/about';
   </a>
 
   <nav class="desktop-nav" aria-label="주요 메뉴">
-    <a class:list={['magnetic', isWorkPage && 'is-active']} href="/#hankkipot" data-main-nav="work">WORK</a>
-    <a class:list={['magnetic', isAboutPage && 'is-active']} href="/about">ABOUT</a>
+    <a class:list={['magnetic', isWorkPage && 'is-active']} aria-current={isWorkPage ? 'location' : undefined} href="/#hankkipot" data-main-nav="work">WORK</a>
+    <a class:list={['magnetic', isAboutPage && 'is-active']} aria-current={isAboutPage ? 'page' : undefined} href="/about">ABOUT</a>
     <a class="magnetic" href="/#contact" data-main-nav="contact">CONTACT</a>
   </nav>
 
@@ -23,8 +23,8 @@ const isAboutPage = pathname === '/about';
   </button>
 
   <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
-    <a class:list={[isWorkPage && 'is-active']} href="/#hankkipot" data-main-nav="work">WORK</a>
-    <a class:list={[isAboutPage && 'is-active']} href="/about">ABOUT</a>
+    <a class:list={[isWorkPage && 'is-active']} aria-current={isWorkPage ? 'location' : undefined} href="/#hankkipot" data-main-nav="work">WORK</a>
+    <a class:list={[isAboutPage && 'is-active']} aria-current={isAboutPage ? 'page' : undefined} href="/about">ABOUT</a>
     <a href="/#contact" data-main-nav="contact">CONTACT</a>
   </nav>
 </header>

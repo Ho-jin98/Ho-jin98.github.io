@@ -25,61 +25,76 @@ import * as parallelSearch from '../../../../components/experiences/ParallelSear
 import { work } from '../../../../data/experiences';
 
 export function getStaticPaths() {
-  return work.flatMap(project => project.experiences.map((item, index) => ({
-    params: { slug: project.slug, experience: item.slug },
-    props: { project, item, previous: project.experiences[index - 1], next: project.experiences[index + 1] },
-  })));
+  type Article = { default: typeof gpsQr.default; lead: string };
+  const registrations: [string, Article][] = [
+    ['hankkipot/gps-qr-verification', gpsQr],
+    ['hankkipot/no-show-settlement', noShowSettlement],
+    ['hankkipot/admin-post-recovery', adminPostRecovery],
+    ['hankkipot/meeting-extension', meetingExtension],
+    ['hankkipot/service-dependencies', serviceDependencies],
+    ['hankkipot/no-show-batch-queries', noShowBatchQueries],
+    ['hankkipot/post-query-plan', postQueryPlan],
+    ['hankkipot/gps-precision', gpsPrecision],
+    ['k-server/point-concurrency', pointConcurrency],
+    ['k-server/lock-commit-order', lockCommitOrder],
+    ['k-server/point-history', pointHistory],
+    ['k-server/kafka-publication', kafkaPublication],
+    ['k-server/menu-ranking', menuRanking],
+    ['k-server/order-integrity', orderIntegrity],
+    ['k-server/jpa-auditing', jpaAuditing],
+    ['readys7/search-cache', searchCache],
+    ['readys7/search-ranking-separation', searchRankingSeparation],
+    ['readys7/cache-invalidation', cacheInvalidation],
+    ['readys7/ranking-recovery', rankingRecovery],
+    ['readys7/parallel-search', parallelSearch],
+  ];
+  const articles = new Map<string, Article>();
+  for (const [key, article] of registrations) {
+    if (articles.has(key)) throw new Error(`개발 경험 본문 중복 등록: ${key}`);
+    if (typeof article?.default !== 'function') throw new Error(`개발 경험 본문 컴포넌트 누락: ${key}`);
+    if (typeof article.lead !== 'string' || !article.lead.trim()) {
+      throw new Error(`개발 경험 lead 누락 또는 공백: ${key}`);
+    }
+    articles.set(key, article);
+  }
+
+  const keys = new Set<string>();
+  const paths = work.flatMap(project => project.experiences.map((item, index) => {
+    const key = `${project.slug}/${item.slug}`;
+    if (keys.has(key)) throw new Error(`개발 경험 식별자 중복: ${key}`);
+    keys.add(key);
+    return {
+      params: { slug: project.slug, experience: item.slug },
+      props: {
+        project, item, article: articles.get(key)!,
+        previous: project.experiences[index - 1],
+        next: project.experiences[index + 1],
+      },
+    };
+  }));
+
+  const missing = [...keys].filter(key => !articles.has(key));
+  const extra = [...articles.keys()].filter(key => !keys.has(key));
+  if (missing.length || extra.length) {
+    throw new Error(`개발 경험 본문 등록 불일치 — 누락: ${missing.join(', ') || '없음'}, 미정의: ${extra.join(', ') || '없음'}`);
+  }
+  return paths;
 }
 
-const { project, item, previous, next } = Astro.props;
-const articles = new Map<string, { default: typeof gpsQr.default; lead: string }>([
-  ['hankkipot/gps-qr-verification', gpsQr],
-  ['hankkipot/no-show-settlement', noShowSettlement],
-  ['hankkipot/admin-post-recovery', adminPostRecovery],
-  ['hankkipot/meeting-extension', meetingExtension],
-  ['hankkipot/service-dependencies', serviceDependencies],
-  ['hankkipot/no-show-batch-queries', noShowBatchQueries],
-  ['hankkipot/post-query-plan', postQueryPlan],
-  ['hankkipot/gps-precision', gpsPrecision],
-  ['k-server/point-concurrency', pointConcurrency],
-  ['k-server/lock-commit-order', lockCommitOrder],
-  ['k-server/point-history', pointHistory],
-  ['k-server/kafka-publication', kafkaPublication],
-  ['k-server/menu-ranking', menuRanking],
-  ['k-server/order-integrity', orderIntegrity],
-  ['k-server/jpa-auditing', jpaAuditing],
-  ['readys7/search-cache', searchCache],
-  ['readys7/search-ranking-separation', searchRankingSeparation],
-  ['readys7/cache-invalidation', cacheInvalidation],
-  ['readys7/ranking-recovery', rankingRecovery],
-  ['readys7/parallel-search', parallelSearch],
-]);
-const article = articles.get(`${project.slug}/${item.slug}`);
-const Content = article?.default;
+const { project, item, previous, next, article } = Astro.props;
+const Content = article.default;
 const back = `${project.href}?experience=${item.slug}#experiences`;
 ---
 <BaseLayout
   title={`${item.title} — ${project.landingTitle}`}
-  description={article?.lead ?? item.title}
+  description={article.lead}
   theme="light"
-  bodyClass={article ? 'experience-page reading-page' : 'experience-page'}
+  bodyClass="experience-page reading-page"
 >
   <SiteHeader />
-  {Content && article ? (
-    <ExperienceArticle {project} {item} {previous} {next} {back} lead={article.lead}>
-      <Content />
-    </ExperienceArticle>
-  ) : (
-    <main class="experience-detail">
-      <p>{project.landingTitle} <span> / {item.number}</span></p>
-      <h1>{item.title}</h1>
-      <nav aria-label="개발 경험 탐색">
-        <a class="magnetic" href={back}>주요 개발 경험 목록으로 돌아가기</a>
-        {previous && <a class="magnetic" href={previous.href}>← 이전 경험</a>}
-        {next && <a class="magnetic" href={next.href}>다음 경험 →</a>}
-      </nav>
-    </main>
-  )}
+  <ExperienceArticle {project} {item} {previous} {next} {back} lead={article.lead}>
+    <Content />
+  </ExperienceArticle>
 </BaseLayout>
 
 <script>
@@ -94,38 +109,4 @@ const back = `${project.href}?experience=${item.slug}#experiences`;
 
 <style>
   :global(body.experience-page) { overflow: auto; }
-  .experience-detail {
-    min-height: 100svh;
-    padding: calc(var(--header-height) + 3rem) var(--gutter) 3rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  p { color: var(--accent); font-weight: 750; font-size: 1.2rem; }
-  span { font-family: var(--mono); }
-  h1 {
-    max-width: 19em;
-    margin: 0 0 1.25em;
-    font-size: clamp(2rem, 5vw, 5.5rem);
-    line-height: 1.23;
-    text-wrap: balance;
-    letter-spacing: -0.04em;
-    animation: intro-rise 600ms var(--ease-out) backwards;
-  }
-  nav {
-    border-top: 1px solid var(--line);
-    padding-top: 1rem;
-    display: flex;
-    gap: 0.5rem 2rem;
-    flex-wrap: wrap;
-    font-weight: 650;
-  }
-  nav a { padding: 0.85rem 0; }
-  nav a:first-child { margin-right: auto; color: var(--accent); }
-  nav a:hover { color: var(--accent-dark); }
-  @media (max-width: 620px) {
-    nav a:first-child { width: 100%; }
-  }
 </style>

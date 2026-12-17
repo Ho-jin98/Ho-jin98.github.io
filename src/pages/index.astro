@@ -121,7 +121,12 @@ import { profile, projects } from '../data/portfolio';
       const navLinks = document.querySelectorAll<HTMLElement>('[data-main-nav]');
       initDeck(deck, panel => {
         const active = panel.id === 'contact' ? 'contact' : 'work';
-        navLinks.forEach(link => link.classList.toggle('is-active', link.dataset.mainNav === active));
+        navLinks.forEach(link => {
+          const current = link.dataset.mainNav === active;
+          link.classList.toggle('is-active', current);
+          if (current) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
       });
     }
   </script>

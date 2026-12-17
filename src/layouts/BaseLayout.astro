@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { title, description, theme = 'light', bodyClass = '' } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
 ---
 
 <!doctype html>
@@ -16,6 +17,13 @@ const { title, description, theme = 'light', bodyClass = '' } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="정호진 — Backend Engineer" />
+    <meta property="og:locale" content="ko_KR" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content={theme === 'navy' ? '#222C3C' : '#F5F8FC'} />
     <meta name="generator" content={Astro.generator} />
