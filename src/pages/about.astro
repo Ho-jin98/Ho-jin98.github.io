@@ -1,94 +1,303 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+
+const skillGroups = [
+  { title: 'Backend', skills: ['Java', 'Spring Boot', 'Spring Security', 'JPA', 'QueryDSL'] },
+  { title: 'Database & Cache', skills: ['MySQL', 'Redis', 'Redisson', 'Spring Cache'] },
+  { title: 'Messaging', skills: ['Kafka', 'Spring Event'] },
+  { title: 'Test & Validation', skills: ['JUnit 5', 'Mockito', 'MockMvc', 'k6'] },
+  { title: 'Development', skills: ['Git', 'GitHub', 'Docker', 'Docker Compose'] },
+];
 ---
 
 <BaseLayout
+  theme="navy"
   title="About - 정호진"
-  description="필요한 범위에서 직접 시도하고, 결과가 의도한 흐름으로 이어지는지 확인하며 경험을 쌓아가는 백엔드 개발자 정호진을 소개합니다."
+  description="백엔드 개발자 정호진입니다. Java와 Spring을 기반으로 서비스의 요구사항을 이해하고, 이를 실제로 동작하는 기능으로 구현해왔습니다."
   bodyClass="document-page about-page-body"
 >
   <SiteHeader />
 
   <main class="about-page" aria-labelledby="about-title">
-    <section class="about-hero">
-      <div class="about-hero__copy">
-        <p class="about-hero__label"><span aria-hidden="true"></span>ABOUT</p>
-        <h1 id="about-title">
-          <span>배우고, 시도하며,</span>
-          <span><strong>경험</strong>을 쌓아갑니다.</span>
-        </h1>
-        <p class="about-hero__description">
-          필요한 내용을 프로젝트에 적용하고,<br />
-          의도한 흐름으로 동작하는지 확인해왔습니다.
-        </p>
+    <section class="intro wrap" aria-labelledby="about-title">
+      <div class="headline">
+        <p class="label">01 ABOUT ME</p>
+        <h1 id="about-title">배운 기술을 <span><strong>실제 서비스로</strong> 연결합니다.</span></h1>
+        <p class="subtitle">백엔드 개발자 정호진입니다.</p>
       </div>
-
-      <div class="about-visual" aria-hidden="true">
-        <img src="/about-hero-visual.png" alt="" decoding="async" />
+      <div class="description">
+        <p>Java와 Spring을 기반으로 서비스의 요구사항을 이해하고, 이를 실제로 동작하는 기능으로 구현해왔습니다.</p>
+        <p>프로젝트를 진행하며 데이터 정합성, 트랜잭션, 동시성, 캐싱 및 이벤트 처리 등을 경험했고, 기능 구현뿐만 아니라 처리 구조와 기술 선택의 이유를 함께 고민해왔습니다.</p>
+      </div>
+      <div class="geometry" aria-hidden="true">
+        <svg viewBox="-240 -240 480 480" fill="none" stroke="currentColor">
+          <path d="M-240 0H240 M0 -240V240" opacity=".38" />
+          <circle r="120" opacity=".55" />
+          <circle r="204" stroke-dasharray="2 7" opacity=".65" />
+          <g transform="rotate(-32)">
+            <ellipse rx="235" ry="83" />
+            <circle cx="235" r="5" fill="currentColor" />
+          </g>
+          <g transform="rotate(48)">
+            <ellipse rx="214" ry="100" opacity=".7" />
+            <circle cx="-214" r="4" fill="currentColor" />
+          </g>
+          <rect x="-84" y="-84" width="168" height="168" transform="rotate(15)" />
+          <rect class="core" x="-60" y="-60" width="120" height="120" stroke="none" />
+        </svg>
+        <div class="orbit-circle"></div>
+        <div class="orbit-node"></div>
       </div>
     </section>
 
-    <section class="about-summary" aria-label="About summary">
-      <div class="about-summary__grid">
-        <article class="about-summary__item">
-          <span class="about-summary__index">01</span>
-          <span class="about-summary__rule" aria-hidden="true"></span>
-          <span class="about-summary__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" role="img">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m16.5 16.5 4 4"></path>
-            </svg>
-          </span>
-          <div class="about-summary__copy">
-            <h2>중요하게 생각하는 점</h2>
-            <p>
-              프로젝트를 진행하며 더 알아야 할 부분을 살피고, 필요한 내용을 배우며
-              경험의 범위를 넓혀왔습니다.
-            </p>
-          </div>
-        </article>
-
-        <article class="about-summary__item">
-          <span class="about-summary__index">02</span>
-          <span class="about-summary__rule" aria-hidden="true"></span>
-          <span class="about-summary__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" role="img">
-              <path d="M8.5 4.75h3.15a2.2 2.2 0 1 1 4.2 0h3.4v5.15a2.2 2.2 0 1 1 0 4.2v5.15H5.75v-4.9h1.7a2.1 2.1 0 1 0 0-4.2h-1.7v-5.4H8.5Z"></path>
-            </svg>
-          </span>
-          <div class="about-summary__copy">
-            <h2>경험을 넓힌 방식</h2>
-            <p>
-              익숙하지 않은 영역도 필요한 범위에서 시도해보았습니다. 결과는 요구사항과
-              서비스 흐름에 맞는지 확인하며 다듬었습니다.
-            </p>
-          </div>
-        </article>
-
-        <article class="about-summary__item">
-          <span class="about-summary__index">03</span>
-          <span class="about-summary__rule" aria-hidden="true"></span>
-          <span class="about-summary__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" role="img">
-              <path d="M3 17 9 11l4 4 8-8"></path>
-              <path d="M15 7h6v6"></path>
-            </svg>
-          </span>
-          <div class="about-summary__copy">
-            <h2>현재 방향</h2>
-            <p>
-              기능 구현 경험을 바탕으로, 성능과 데이터 정합성, 운영 환경까지 학습 범위를
-              넓혀가고 있습니다.
-            </p>
-          </div>
-        </article>
+    <section class="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <p class="label">02 HOW I WORK</p>
+        <h2 id="method-title">개발하는 방식</h2>
+        <ol>
+          <li>
+            <h3>문제와 요구사항 이해</h3>
+            <p>기능을 구현하기 전에 해결해야 할 문제와 서비스 정책을 파악합니다.</p>
+          </li>
+          <li>
+            <h3>설계와 구현</h3>
+            <p>데이터와 기능의 처리 흐름을 정리하고, 필요한 기술을 선택하여 구현합니다.</p>
+          </li>
+          <li>
+            <h3>검증과 개선</h3>
+            <p>구현한 기능의 동작을 확인하고, 테스트 결과와 발생한 문제를 바탕으로 구조를 개선합니다.</p>
+          </li>
+        </ol>
       </div>
+    </section>
 
-      <a class="about-next magnetic" href="/capabilities" aria-label="Capabilities 페이지로 이동">
-        <span>CAPABILITIES</span>
-        <i aria-hidden="true">↗</i>
+    <section class="skills wrap" aria-labelledby="skills-title">
+      <div>
+        <p class="label">03 TECHNICAL SKILLS</p>
+        <h2 id="skills-title">기술 및 경험</h2>
+      </div>
+      <dl>
+        {skillGroups.map(({ title, skills }, index) => (
+          <div>
+            <dt><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{title}</dt>
+            <dd>
+              <ul>{skills.map(skill => <li>{skill}</li>)}</ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <nav class="wrap" aria-label="다른 섹션으로 이동">
+      <a href="/#hankkipot">
+        <span class="magnetic" data-magnetic-strength="0.025">
+          <span class="label">WORK</span>
+          <strong>프로젝트 살펴보기</strong>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </span>
       </a>
-    </section>
+      <a href="/#contact">
+        <span class="magnetic" data-magnetic-strength="0.025">
+          <span class="label">CONTACT</span>
+          <strong>연락하기</strong>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </span>
+      </a>
+    </nav>
   </main>
 </BaseLayout>
+
+<style>
+  main.about-page {
+    padding: var(--header-height) 0 0;
+    background: transparent;
+    word-break: keep-all;
+    text-wrap: pretty;
+    --space: clamp(3.5rem, 6vw, 6rem);
+  }
+  .wrap {
+    width: min(100% - 2 * var(--gutter), 75rem);
+    margin-inline: auto;
+  }
+  h1, h2, h3, p, ol, dl, dd, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: var(--tracking-title); }
+  .label, dt span {
+    color: var(--accent);
+    font: 700 var(--type-meta)/1.5 var(--mono);
+    letter-spacing: var(--tracking-label);
+  }
+  .label { margin-bottom: 1rem; }
+  .intro {
+    display: grid;
+    grid-template-columns: 54% 46%;
+    padding-block: clamp(4rem, 7vw, 7rem);
+    align-items: center;
+    grid-template-rows: auto auto;
+  }
+  .headline { align-self: end; }
+  h1 {
+    font-size: clamp(2rem, 4.1vw, 3.45rem);
+    font-weight: 900;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  h1 span { display: block; }
+  h1 strong { color: var(--accent); font-weight: inherit; }
+  .subtitle { margin-top: 1.8rem; font-size: var(--type-case-feature); font-weight: 700; }
+  .description, ol p {
+    color: var(--muted);
+    font-size: var(--type-case-detail);
+    line-height: 1.85;
+  }
+  .description { align-self: start; max-width: min(95%, 35rem); margin-top: 1rem; }
+  .description p + p { margin-top: 0.8rem; }
+  .geometry {
+    grid-area: 1 / 2 / 3 / 3;
+    position: relative;
+    width: min(90%, 28rem);
+    aspect-ratio: 1;
+    justify-self: center;
+    color: var(--accent);
+    pointer-events: none;
+  }
+  .geometry svg { display: block; width: 100%; }
+  .geometry .orbit-circle {
+    inset: 12.5%;
+    width: 75%;
+    border-color: var(--case-blue-dark);
+  }
+  .geometry .orbit-node {
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: clamp(0.7rem, 1.2vw, 1rem);
+    border-width: 2px;
+  }
+  .core { fill: var(--case-blue-dark); transform: rotate(-18deg); }
+  @keyframes turn {
+    to { transform: rotate(72deg); }
+  }
+  .method .wrap { border-block: 1px solid var(--line); padding-block: var(--space); }
+  h2 { font-size: var(--type-case-section); line-height: 1.25; }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 2.5rem;
+    counter-reset: step;
+  }
+  ol li { counter-increment: step; }
+  ol li::before {
+    content: counter(step, decimal-leading-zero);
+    font: 800 clamp(3rem, 5vw, 5rem)/1 var(--display);
+    letter-spacing: -0.06em;
+    color: var(--accent);
+  }
+  h3 {
+    position: relative;
+    border-top: 1px solid var(--case-blue-dark);
+    margin: 1.4rem 0 0.8rem;
+    padding-top: 1.6rem;
+    font-size: var(--type-case-feature);
+  }
+  h3::before {
+    content: "";
+    position: absolute;
+    top: -0.32rem;
+    left: 0;
+    width: 0.6rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  ol p { padding-right: clamp(1rem, 3vw, 3rem); }
+  ol li:last-child p { padding-right: 0; }
+  .skills {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    padding-block: var(--space);
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(12.5rem, 27%) 1fr;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding-block: 1.3rem;
+  }
+  dl > div:first-child { padding-top: 0; }
+  dl > div:last-child { padding-bottom: 0; }
+  dl > div + div { border-top: 1px solid var(--line); }
+  dt { display: flex; align-items: baseline; gap: 1rem; font-weight: 700; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  ul li {
+    white-space: nowrap;
+    color: var(--ink);
+    font-size: 0.91rem;
+    line-height: 1.5;
+    padding: 0.34rem 0.7rem;
+    background: var(--paper-deep);
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-block: 1px solid var(--line);
+    margin-bottom: var(--space);
+  }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a + a { border-left: 1px solid var(--line); }
+  nav .magnetic {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5625rem 1rem;
+    padding: clamp(1.5rem, 2.2vw, 1.75rem) 2.5vw;
+  }
+  nav .label { margin-bottom: 0; }
+  nav strong { color: var(--ink); font-size: clamp(1.375rem, 1.9vw, 1.5rem); line-height: 1.5; }
+  .arrow {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    color: var(--accent);
+    font-size: 2rem;
+  }
+  nav a:is(:hover, :focus-visible) :is(strong, .arrow) { color: var(--accent-dark); }
+  nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .core { animation: turn 36s linear infinite; }
+    .headline, .description, .geometry, .method { animation: intro-rise 660ms var(--ease-out) backwards; }
+    .headline { animation-delay: 320ms; }
+    .description, .geometry { animation-delay: 440ms; }
+    .method { animation-delay: 560ms; }
+    nav strong, .arrow { transition: color 240ms ease; }
+  }
+  @media (max-width: 62rem) {
+    .intro { grid-template-columns: 57% 43%; }
+    .skills { grid-template-columns: 1fr; gap: 2rem; }
+  }
+  @media (max-width: 44rem) {
+    .intro { grid-template-columns: 1fr; grid-template-rows: auto; padding-block: 3rem 2rem; }
+    .geometry { grid-area: auto; width: min(72%, 16rem); margin-top: 2rem; }
+    h1 { font-size: clamp(1.85rem, 8vw, 2.5rem); }
+    .description { max-width: none; }
+    ol { grid-template-columns: 1fr; margin: 2rem 0 0 0.3rem; }
+    ol li { position: relative; padding: 0 0 2rem 1.5rem; }
+    ol li:last-child { padding-bottom: 0; }
+    ol li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.35rem;
+      height: 100%;
+      border-left: 1px solid var(--case-blue-dark);
+    }
+    h3 { position: static; margin-top: 0.8rem; padding: 0; border: 0; }
+    h3::before { top: 1.15rem; left: -0.27rem; }
+    ol p { padding-right: 0; }
+    dl > div { grid-template-columns: 1fr; }
+    nav { grid-template-columns: 1fr; }
+    nav a + a { border-left: 0; border-top: 1px solid var(--line); }
+    nav .magnetic { padding: 1.375rem 0.5rem; row-gap: 0.4rem; }
+  }
+</style>

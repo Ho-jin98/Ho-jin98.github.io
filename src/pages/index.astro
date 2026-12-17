@@ -55,7 +55,7 @@ import { profile, projects } from '../data/portfolio';
 
       <div class="contact-copy">
         <div class="contact-intro">
-          <p>새로운 문제를 이해하고 해결하는 과정에서 꾸준히 성장하고자 합니다.</p>
+          <p>함께 고민하고 문제를 해결하며, <span><span>더 나은</span> 서비스를 만들어가고 싶습니다.</span></p>
           <div class="contact-quick-actions" aria-label="빠른 연락">
             <a class="contact-quick-action contact-quick-action--primary magnetic" href={`mailto:${profile.email}`}>
               SEND EMAIL <i>→</i>
@@ -73,7 +73,7 @@ import { profile, projects } from '../data/portfolio';
         </a>
         <a class="contact-link magnetic" href={profile.github} target="_blank" rel="noreferrer">
           <span>GITHUB</span>
-          <strong>github.com</strong>
+          <strong>{profile.github.replace('https://', '')}</strong>
           <i>↗</i>
         </a>
         {
@@ -126,3 +126,11 @@ import { profile, projects } from '../data/portfolio';
     }
   </script>
 </BaseLayout>
+
+<style>
+  .contact-intro > p { text-wrap: balance; }
+  .contact-intro span span { white-space: nowrap; }
+  @media (min-width: 1025px) {
+    .contact-intro > p > span { display: block; }
+  }
+</style>
