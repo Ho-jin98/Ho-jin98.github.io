@@ -19,7 +19,7 @@ const measurements = [
   <p>JdbcTemplate을 사용하여 데이터를 500건씩 배치 삽입하도록 구현했습니다.</p>
   <Metrics
     items={[['사용자', '1,000명'], ['게시글', '10,000건'], ['배치 삽입 단위', '500건']]}
-    note="성능 비교를 위해 구성한 테스트 데이터이며, 실제 운영 데이터 분포와는 차이가 있습니다."
+    note="성능 비교용 테스트 데이터"
   />
 </section>
 
@@ -37,7 +37,7 @@ const measurements = [
     ]} />
   </ArticleFigure>
   <ArticleFigure label="실제 실행 계획 비교" title="복합 인덱스 적용 전후"
-    caption="EXPLAIN 결과를 기준으로 비교했으며, 실험 SQL과 실제 API의 일부 조회 조건에는 차이가 있었습니다.">
+    caption="EXPLAIN 기준 / 실제 API와 일부 조회 조건 차이">
     <table>
       <thead><tr><th scope="col">항목</th><th scope="col">적용 전</th><th scope="col">적용 후</th></tr></thead>
       <tbody>
@@ -89,9 +89,8 @@ const measurements = [
       <div>HTTP 요청 실패율 <b>0%</b></div>
     </div>
   </ArticleFigure>
-  <p>최대 <span class="term">50 VU</span> 조건에서는 인덱스 적용 이후 <strong>P95 응답시간이 오히려 증가했습니다.</strong></p>
-  <p>인덱스와 Redis 캐시를 적용한 최종 비교 단계에서는 기존 대비 응답시간이 감소한 것을 확인했습니다.</p>
-  <p>해당 결과는 팀 로컬 환경에서 진행한 단계별 실험 결과이며, 개별 개선 요소의 효과를 독립적으로 측정한 결과는 아닙니다.</p>
+  <p>최대 <span class="term">50 VU</span> 조건에서는 인덱스 적용 이후 P95 응답시간이 증가했지만, Redis 캐시까지 적용한 최종 단계에서는 <strong>241.74ms에서 9.07ms로 감소했습니다.</strong></p>
+  <p>인덱스와 캐시를 단계별로 적용한 팀 로컬 실험 결과입니다.</p>
 </section>
 
 <section aria-labelledby="part-05">
@@ -109,9 +108,7 @@ const measurements = [
       </tbody>
     </table>
   </ArticleFigure>
-  <p>최대 <span class="term">1,000 VU</span> 조건에서는 두 차례 모두 설정한 성능 기준을 충족했습니다.</p>
-  <p>최대 <span class="term">3,000 VU</span> 조건에서는 실행마다 응답시간 차이가 발생했으며, 첫 번째 실행에서는 P95 목표 기준을 초과했습니다.</p>
-  <p>이 결과만으로 실제 운영 환경의 최대 수용량을 판단하기는 어렵다고 생각합니다.</p>
+  <p>최대 <span class="term">1,000 VU</span> 조건에서는 두 차례 모두 P95 목표 기준을 충족했습니다. 최대 <span class="term">3,000 VU</span>에서는 실행마다 응답시간 차이가 발생했으며, 첫 번째 실행에서는 목표 기준을 초과했습니다.</p>
 </section>
 
 <style>

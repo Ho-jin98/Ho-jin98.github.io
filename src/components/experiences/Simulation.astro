@@ -2,7 +2,7 @@
 interface Props {
   title: string;
   note: string;
-  caption: string;
+  caption?: string;
 }
 const { title, note, caption } = Astro.props;
 ---
@@ -13,7 +13,7 @@ const { title, note, caption } = Astro.props;
   </div>
   <div class="visual-caption">{note}</div>
   <slot />
-  <div class="visual-caption">{caption}</div>
+  {caption && <div class="visual-caption">{caption}</div>}
 </form>
 
 <style>

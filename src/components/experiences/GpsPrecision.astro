@@ -9,8 +9,7 @@ export const lead = '인증 반경 내에서도 상대방 위치가 표시되지
   <h2 id="part-01"><span>01</span>상대방 위치가 표시되지 않는 현상</h2>
   <p>한끼팟에서는 등록자와 신청자가 모두 만남 장소의 인증 반경 안에 있는 경우 상대방의 위치를 확인할 수 있도록 구성했습니다.</p>
   <p>하지만 프론트엔드에서 두 참여자가 반경 안에 있는 것으로 표시되는 상황에서도 상대방 위치가 나타나지 않는 문제가 발생했습니다.</p>
-  <ArticleFigure label="문제 상황" title="화면의 위치 정보와 API 응답 불일치"
-    caption="두 참여자가 인증 반경 안에 있는 상황을 설명하는 개념도입니다. 실제 지도나 사용자의 위치를 재현하지 않았습니다.">
+  <ArticleFigure label="문제 상황" title="화면의 위치 정보와 API 응답 불일치">
     <div class="location">
       <div class="radius" aria-label="인증 반경 내부에 있는 두 참여자">
         <span>등록자</span>
@@ -45,8 +44,7 @@ export const lead = '인증 반경 내에서도 상대방 위치가 표시되지
   <h2 id="part-03"><span>03</span>좌표 저장 정밀도 조정</h2>
   <p>좌표의 소수점 자릿수가 줄어들면 실제 요청한 위치와 DB에 저장되는 위치 사이에 차이가 생길 수 있습니다.</p>
   <p>위도와 경도를 저장하는 컬럼을 BigDecimal 기반의 <strong>전체 정밀도 10자리, 소수점 이하 7자리</strong>로 설정했습니다.</p>
-  <ArticleFigure label="저장 정밀도 비교" title="위도 저장 자릿수의 차이"
-    caption="위 숫자는 정밀도의 차이를 설명하기 위한 예시이며 실제 테스트 좌표가 아닙니다.">
+  <ArticleFigure label="저장 정밀도 비교" title="위도 저장 자릿수의 차이">
     <div class="visual-comparison">
       <div class="visual-panel"><strong>변경 전 예시</strong><div class="digits">37.<b>12</b></div>소수점 이하 2자리</div>
       <div class="visual-panel"><strong>변경 후 예시</strong><div class="digits">37.<b>1234567</b></div>소수점 이하 7자리</div>

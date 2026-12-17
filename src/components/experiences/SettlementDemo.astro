@@ -8,8 +8,7 @@ const filters = [
 ---
 <Simulation
   title="노쇼 예정 이후 정산 대상 판단"
-  note="이의제기가 있는 경우에는 24시간 이내에 이미 유효하게 접수된 상황을 가정합니다."
-  caption="노쇼 확정 배치의 처리 대상 판단을 설명하기 위한 예시이며, 실제 배치 실행 및 책임비 정산을 수행하지 않습니다."
+  note="이의제기는 판정 후 24시간 이내에 접수된 상태를 가정합니다."
 >
   {filters.map(({ title, name, options }) => (
     <fieldset>

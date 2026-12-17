@@ -4,7 +4,6 @@ import Simulation from './Simulation.astro';
 <Simulation
   title="최근 거래 유형에 따른 책임비 처리"
   note="가상의 등록자가 최초 잔액 10,000P에서 책임비 1,000P를 예치한 상태입니다."
-  caption="가상의 포인트를 사용한 거래 유형 판단 예시입니다. 실제 관리자 API의 게시글 상태 검증 및 전체 정산 정책을 재현하지 않습니다."
 >
   <div data-deposit>
     <dl>
@@ -23,7 +22,7 @@ import Simulation from './Simulation.astro';
         <tbody><tr><td>최초 예치</td><td>−1,000P</td><td>9,000P</td></tr></tbody>
       </table>
     </div>
-    <div class="visual-caption">최근 요청부터 표시합니다. 중복으로 제한된 요청은 포인트 거래에 반영되지 않습니다.</div>
+    <div class="visual-caption">중복으로 제한된 요청은 포인트 거래에 반영되지 않습니다.</div>
   </div>
 </Simulation>
 

@@ -10,8 +10,7 @@ export const lead = 'DB 커밋 이후 Kafka 이벤트를 발행하도록 변경�
   <p>주문 생성 이후 주문 상태 변경과 인기 메뉴 집계를 비동기로 처리하기 위해 Kafka를 사용했습니다.</p>
   <p>초기에는 주문 트랜잭션 내부에서 Kafka Producer를 직접 호출했습니다.</p>
   <p>이 구조에서는 Kafka 전송 요청이 이루어진 이후 DB 트랜잭션이 롤백될 경우, 실제로 저장되지 않은 주문에 대한 이벤트가 전달될 가능성이 있었습니다.</p>
-  <ArticleFigure label="기존 발행 구조" title="DB 커밋 이전의 Kafka 전송 요청"
-    caption="DB 롤백 시 주문은 저장되지 않아도 이미 전송을 요청한 이벤트는 남을 수 있었습니다.">
+  <ArticleFigure label="기존 발행 구조" title="DB 커밋 이전의 Kafka 전송 요청">
     <Flow steps={['주문 트랜잭션 시작', '주문 저장', 'Kafka 전송 요청', 'DB 커밋 시도']} />
   </ArticleFigure>
 </section>
@@ -62,10 +61,10 @@ export const lead = 'DB 커밋 이후 Kafka 이벤트를 발행하도록 변경�
 <section aria-labelledby="part-04">
   <h2 id="part-04"><span>04</span>재시도 및 실패 메시지 처리</h2>
   <p>일시적인 오류로 Consumer의 메시지 처리가 실패하는 경우를 고려하여 재시도 정책을 적용했습니다.</p>
-  <p>재시도 대상 예외에 대해서는 <strong>1초 간격으로 최대 2회</strong> 재시도하도록 설정했습니다.</p>
-  <p>이후에도 처리에 실패한 메시지는 DLT(Dead Letter Topic)로 전달하도록 구성했습니다.</p>
+  <p>최초 처리에서 재시도 대상 예외가 발생하면 <strong>1초 간격으로 최대 2회</strong> 재시도하도록 설정했습니다.</p>
+  <p>재시도 후에도 처리에 실패한 메시지는 DLT(Dead Letter Topic)에 별도로 보관하도록 구성했습니다.</p>
   <ArticleFigure label="실패 대응 흐름" title="Consumer 처리 실패 시 재시도"
-    caption="재시도 대상 예외가 발생하면 최초 1회와 재시도 2회를 합해 최대 3회 시도합니다. DLT는 Consumer가 처리하지 못한 메시지를 별도로 보관하는 토픽입니다.">
+    caption="최대 3회 처리 시도 / 최종 실패 메시지는 DLT에 격리">
     <div class="attempts">
       {['최초 처리 시도', '1초 후 첫 번째 재시도', '1초 후 두 번째 재시도'].map((step, index) => (
         <Fragment>

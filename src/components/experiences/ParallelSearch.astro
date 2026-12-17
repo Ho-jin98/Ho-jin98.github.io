@@ -1,0 +1,138 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+import SearchPerformance from './SearchPerformance.astro';
+
+export const lead = '서로 독립적인 4개 도메인의 순차 검색을 CompletableFuture 기반 병렬 조회로 변경하고, 모든 조회가 완료된 이후 통합 검색 응답을 구성했습니다.';
+const domains = ['프로젝트', '카테고리', '기술 스택', '개발자'];
+// Both diagrams use the same illustrative scale, independent of the benchmark.
+const duration = 100 / domains.length;
+const timelines = [
+  { mode: '순차 조회', starts: domains.map((_, i) => i * duration), description: '각 작업이 끝날 때마다 다음 작업을 시작하고 마지막 조회 후 응답' },
+  { mode: '병렬 조회', starts: [0, 8, 4, 12], description: '네 작업의 결과가 모두 준비되면 응답' },
+];
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>순차적으로 수행되는 통합 검색</h2>
+  <p>통합 검색에서는 프로젝트, 카테고리, 기술 스택, 개발자 데이터를 각각 조회한 이후 하나의 응답으로 구성했습니다.</p>
+  <p>기존에는 앞선 도메인의 조회가 완료된 후 다음 도메인을 조회하는 순차 실행 구조였습니다.</p>
+  <p>각 도메인은 동일한 검색 조건을 사용하지만 이전 조회 결과를 다음 조회의 조건으로 사용하지 않았으므로 <strong>독립적으로 실행</strong>할 수 있다고 판단했습니다.</p>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>CompletableFuture 기반 병렬 조회</h2>
+  <p>CompletableFuture는 비동기 작업의 실행과 완료 결과를 관리하고 여러 작업의 결과를 조합할 수 있는 Java 기능입니다.</p>
+  <p>각 도메인의 조회를 별도의 비동기 작업으로 제출하고, <strong>네 작업이 모두 완료되면</strong> 조회 결과를 통합하여 응답을 생성하도록 변경했습니다.</p>
+  <p>supplyAsync를 사용하여 영역별 조회 작업을 제출하고, allOf와 join을 사용하여 모든 조회가 완료될 때까지 기다리도록 구성했습니다.</p>
+  <ArticleFigure label="개선 조회 구조" title="독립적인 검색 작업의 병렬 실행">
+    <Flow vertical steps={['검색 요청', '기존 Executor에 조회 작업 제출']} />
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="tasks independent">
+      {domains.map(domain => <div class="visual-node">{domain} 조회</div>)}
+    </div>
+    <div class="down" aria-hidden="true">↓</div>
+    <Flow vertical steps={['모든 조회 완료 대기', '통합 검색 응답 구성']} />
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>기존 Executor 설정 조정</h2>
+  <p>비동기 조회를 위해 <strong>팀에서 기존에 구성한 Executor</strong>를 재사용했습니다.</p>
+  <p>통합 검색에서 여러 조회 작업을 제출하는 구조로 변경하면서 기본 스레드 수와 최대 스레드 수 설정을 조정했습니다.</p>
+  <ArticleFigure label="실행 환경 설정" title="기존 Executor 설정 변경">
+    <table>
+      <thead><tr><th scope="col">설정</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Core Pool Size</th><td>5</td><td><strong>10</strong></td></tr>
+        <tr><th scope="row">Max Pool Size</th><td>10</td><td><strong>20</strong></td></tr>
+        <tr><th scope="row">Queue Capacity</th><td>500</td><td>500</td></tr>
+      </tbody>
+    </table>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-04">
+  <h2 id="part-04"><span>04</span>조회 방식 비교</h2>
+  <ArticleFigure label="실행 구조 비교 / 개념도" title="순차 조회와 병렬 조회">
+    {timelines.map(({ mode, starts, description }) => (
+      <div class="timeline">
+        <div class="heading"><strong>{mode}</strong><span>진행 방향 →</span></div>
+        <div class="lanes" style={{ '--finish': Math.max(...starts) + duration + '%' }}>
+          {domains.map((domain, row) => (
+            <div class="lane">
+              {domain}
+              <div class="track" aria-hidden="true">
+                <div style={{ marginLeft: starts[row] + '%', width: duration + '%' }}></div>
+              </div>
+            </div>
+          ))}
+          <div class="finish">응답</div>
+        </div>
+        <div class="visual-caption">{description}</div>
+      </div>
+    ))}
+  </ArticleFigure>
+  <p>서로 독립된 조회 작업을 병렬로 처리할 수 있도록 변경하고, 모든 결과가 준비된 이후 하나의 통합 검색 응답으로 구성했습니다.</p>
+</section>
+
+<SearchPerformance />
+
+<style>
+  h2 > span { flex-shrink: 0; }
+  .heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  td strong, .finish { color: var(--accent-dark); }
+  .tasks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .tasks .visual-node {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 0.75rem 0.25rem;
+    font-weight: 600;
+  }
+  .independent { padding-block: 0.85rem; border-block: 1px solid var(--wire); gap: 0.6rem; }
+  .timeline + .timeline { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+  .heading { margin-bottom: 0.85rem; }
+  .heading span { font-size: 0.86rem; color: var(--muted); }
+  .lanes {
+    position: relative;
+    display: grid;
+    font-size: 0.92rem;
+    grid-template-columns: 5em minmax(0, 1fr);
+    padding-right: calc(2em + 0.75rem + 2px);
+  }
+  .lane {
+    grid-column: 1 / 3;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+  .track { background: linear-gradient(to right, var(--paper) var(--finish), transparent var(--finish)); }
+  .track div { height: 0.8rem; background: var(--accent); border-radius: 0.15rem; }
+  .finish {
+    grid-column: 2 / 3;
+    position: absolute;
+    inset-block: 0;
+    left: var(--finish);
+    width: max-content;
+    display: grid;
+    place-items: center;
+    border-left: 2px solid var(--wire);
+    padding-left: 0.75rem;
+    font-weight: 650;
+  }
+  @container (max-width: 30rem) {
+    .independent { grid-template-columns: 1fr 1fr; }
+    .lanes { font-size: 0.84rem; }
+  }
+</style>

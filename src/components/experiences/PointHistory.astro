@@ -11,8 +11,8 @@ export const lead = '비동기 이벤트에서 사용자 잔액을 다시 조회
   <p>초기에는 주문 생성과 포인트 차감이 완료된 이후 Kafka Consumer에서 주문 완료 처리와 결제 이력 저장을 수행했습니다.</p>
   <p>이때 결제 금액은 주문 이벤트의 데이터를 사용했지만, 거래 직후 잔액은 Consumer가 처리되는 시점에 사용자를 다시 조회하여 기록했습니다.</p>
   <p>주문과 이벤트 소비 사이에 다른 충전이나 주문이 발생하면 거래 이력의 잔액이 실제 거래 직후의 잔액과 달라질 가능성이 있었습니다.</p>
-  <ArticleFigure label="문제 상황" title="주문 시점과 거래 이력 저장 시점의 차이"
-    caption="기존 구조를 설명하기 위한 가상 예시입니다. 최종 사용자 잔액이 올바르더라도 과거 주문 이력에는 충전 이후의 잔액이 기록될 수 있습니다.">
+  <ArticleFigure label="문제 상황" title="주문 시점과 거래 이력 저장 시점의 차이 예시"
+    caption="최종 사용자 잔액이 올바르더라도 과거 주문 이력에는 충전 이후의 잔액이 기록될 수 있습니다.">
     <Flow vertical steps={[
       '초기 잔액 10,000P',
       ['주문 A · 3,000P 차감', '거래 직후 잔액 7,000P'],
@@ -46,8 +46,7 @@ export const lead = '비동기 이벤트에서 사용자 잔액을 다시 조회
 
 <section aria-labelledby="part-03">
   <h2 id="part-03"><span>03</span>개선 이후의 거래 이력</h2>
-  <ArticleFigure label="처리 결과 비교" title="동일한 거래 상황의 이력 기록"
-    caption="앞선 가상 거래로 두 처리 구조를 비교한 예시입니다. 실제 테스트 결과가 아닙니다.">
+  <ArticleFigure label="처리 결과 비교" title="동일한 거래 상황의 이력 기록">
     <table>
       <thead><tr><th scope="col">항목</th><th scope="col">기존 방식</th><th scope="col">개선 방식</th></tr></thead>
       <tbody>

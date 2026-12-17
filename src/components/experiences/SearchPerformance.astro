@@ -1,0 +1,86 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Metrics from './Metrics.astro';
+---
+<section class="benchmark" aria-labelledby="benchmark-title">
+  <div class="intro">
+    <h2 id="benchmark-title">통합 검색 성능 검증</h2>
+    <p>팀 로컬 환경에서 진행한 통합 검색 부하 테스트</p>
+  </div>
+
+  <h3>테스트 환경</h3>
+  <p>통합 검색의 성능을 비교하기 위해 팀에서 프로젝트 데이터 약 5만 건을 구성하고 k6를 이용하여 로컬 부하 테스트를 진행했습니다.</p>
+  <p>프로젝트 테스트 데이터를 구성하기 위한 대량 삽입 코드와 검색 부하 시나리오를 작성했습니다.</p>
+  <Metrics
+    items={[['프로젝트 데이터', '50,009건'], ['비교 부하', '최대 100 VU'], ['비교 실행 시간', '2분 30초']]}
+  />
+  <dl class="environment">
+    <div><dt>실행 환경</dt><dd>Docker 기반 로컬 환경 · Spring 애플리케이션 · MySQL · Redis · k6</dd></div>
+    <div><dt>검색어</dt><dd>Java, Spring, React, Python, Docker</dd></div>
+    <div><dt>검증 기준</dt><dd>HTTP 응답 상태 중심</dd></div>
+  </dl>
+
+  <h3>통합 검색 V1 / V2 비교</h3>
+  <p>기존 통합 검색 V1과 개선된 통합 검색 V2를 대상으로 응답시간 및 처리량을 비교했습니다.</p>
+  <ArticleFigure label="실제 측정 결과" title="최대 100 VU 통합 검색 비교"
+    caption="프로젝트 테스트 데이터 50,009건 / 최대 100 VU">
+    <div class="highlights">
+      <Metrics items={[['평균 응답시간', '1,940ms → 3.73ms'], ['처리량', '16.19 → 46.68 req/s']]} />
+    </div>
+    <table>
+      <thead><tr><th scope="col">항목</th><th scope="col">V1</th><th scope="col">V2</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">평균 응답시간</th><td>1,940ms</td><td>3.73ms</td></tr>
+        <tr><th scope="row">P95 응답시간</th><td>3,560ms</td><td>6.39ms</td></tr>
+        <tr><th scope="row">최대 응답시간</th><td>4,980ms</td><td>547.83ms</td></tr>
+        <tr><th scope="row">처리량</th><td>16.19 req/s</td><td>46.68 req/s</td></tr>
+        <tr><th scope="row">전체 요청 수</th><td>2,436건</td><td>7,046건</td></tr>
+        <tr><th scope="row">HTTP 요청 실패율</th><td>0%</td><td>0%</td></tr>
+      </tbody>
+    </table>
+  </ArticleFigure>
+
+  <h3>결과 해석</h3>
+  <p>통합 검색 V2에서는 V1과 비교하여 평균 응답시간이 감소하고 처리량이 증가한 것을 확인했습니다.</p>
+  <p>프로젝트에서는 캐싱, 검색 쿼리 변경, 서비스 구조 개선, 병렬 조회 등 여러 검색 개선 작업을 진행했습니다.</p>
+  <p>V1 / V2는 요청별 로그 출력 및 검색 처리 구조에 일부 차이가 있었으며, 정확한 실행 커밋과 캐시 초기화 조건이 남아 있지 않아 <strong>개별 기술의 효과가 아닌 버전 간 실험 결과</strong>로 비교했습니다.</p>
+
+  <h3>추가 부하 테스트</h3>
+  <p>개선된 통합 검색 V2에 더 많은 가상 사용자로 부하를 발생시키고 응답시간과 처리량의 변화를 확인했습니다.</p>
+  <ArticleFigure label="실제 측정 결과" title="통합 검색 V2의 부하 증가에 따른 결과"
+    caption="최대 VU는 가상 사용자 수의 최댓값이며, 처리량(req/s)은 초당 처리한 요청 수입니다.">
+    <table class="load">
+      <thead><tr><th scope="col">최대 VU</th><th scope="col">평균 응답시간</th><th scope="col">P95</th><th scope="col">처리량</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">100</th><td>3.73ms</td><td>6.39ms</td><td>46.68 req/s</td></tr>
+        <tr><th scope="row">500</th><td>3.31ms</td><td>5.44ms</td><td>249.02 req/s</td></tr>
+        <tr><th scope="row">2,000</th><td>4.73ms</td><td>7.98ms</td><td>995.73 req/s</td></tr>
+        <tr><th scope="row">5,000</th><td>90.64ms</td><td>125.79ms</td><td>약 2,495 req/s</td></tr>
+      </tbody>
+    </table>
+  </ArticleFigure>
+  <p>최대 <span class="term">5,000 VU</span> 실험에서는 18분 동안 약 269만 건의 요청을 처리했으며 HTTP 요청 실패율은 0%였습니다.</p>
+  <p>부하 증가에 따라 처리량이 증가했지만, 최대 <span class="term">5,000 VU</span>에서는 평균 응답시간이 90.64ms, 최대 응답시간이 <strong class="term">약 30.39초</strong>까지 증가했습니다.</p>
+</section>
+
+<style>
+  .benchmark { border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .intro { border-left: 3px solid var(--accent); padding-left: 1rem; }
+  .intro #benchmark-title { margin-bottom: 0.35rem; }
+  .intro p { margin: 0; color: var(--muted); text-wrap: balance; }
+  h3 { font-size: clamp(1.18rem, 1.8vw, 1.4rem); margin: 2.2rem 0 0.75rem; }
+  .environment { font-size: 0.95rem; }
+  .environment div { display: grid; grid-template-columns: 5em 1fr; gap: 0.65rem; margin-bottom: 0.45rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0; color: var(--muted); }
+  .highlights :global(.metrics) { border: none; padding: 0; margin-top: 0; }
+  @container (max-width: 38rem) {
+    .highlights :global(dl div) { display: block; }
+    .highlights :global(dd) { font-size: 1.14rem; }
+  }
+  @container (max-width: 23rem) {
+    .benchmark .load :is(th, td) { font-size: 0.8rem; padding-inline: 0.15rem; }
+    .load tbody th { white-space: nowrap; }
+    .benchmark .load td:last-child { white-space: normal; }
+  }
+</style>

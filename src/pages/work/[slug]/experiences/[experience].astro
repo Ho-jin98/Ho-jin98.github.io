@@ -17,6 +17,11 @@ import * as kafkaPublication from '../../../../components/experiences/KafkaPubli
 import * as menuRanking from '../../../../components/experiences/MenuRanking.astro';
 import * as orderIntegrity from '../../../../components/experiences/OrderIntegrity.astro';
 import * as jpaAuditing from '../../../../components/experiences/JpaAuditing.astro';
+import * as searchCache from '../../../../components/experiences/SearchCache.astro';
+import * as searchRankingSeparation from '../../../../components/experiences/SearchRankingSeparation.astro';
+import * as cacheInvalidation from '../../../../components/experiences/CacheInvalidation.astro';
+import * as rankingRecovery from '../../../../components/experiences/RankingRecovery.astro';
+import * as parallelSearch from '../../../../components/experiences/ParallelSearch.astro';
 import { work } from '../../../../data/experiences';
 
 export function getStaticPaths() {
@@ -43,6 +48,11 @@ const articles = new Map<string, { default: typeof gpsQr.default; lead: string }
   ['k-server/menu-ranking', menuRanking],
   ['k-server/order-integrity', orderIntegrity],
   ['k-server/jpa-auditing', jpaAuditing],
+  ['readys7/search-cache', searchCache],
+  ['readys7/search-ranking-separation', searchRankingSeparation],
+  ['readys7/cache-invalidation', cacheInvalidation],
+  ['readys7/ranking-recovery', rankingRecovery],
+  ['readys7/parallel-search', parallelSearch],
 ]);
 const article = articles.get(`${project.slug}/${item.slug}`);
 const Content = article?.default;
