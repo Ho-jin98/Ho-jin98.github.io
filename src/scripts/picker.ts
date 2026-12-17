@@ -93,6 +93,16 @@ export function initPicker(panel: HTMLElement, returnToOverview: () => void) {
   down.addEventListener('click', () => select(selected + 1));
 
   links.forEach((link, index) => {
+    link.addEventListener('keydown', event => {
+      if (!list || event.defaultPrevented || event.isComposing ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const target = links[index + (event.key === 'ArrowDown' ? 1 : -1)] ?? link;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
       if ((blockClick && event.detail) || !window.getSelection()?.isCollapsed) {

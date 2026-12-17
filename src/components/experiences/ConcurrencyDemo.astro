@@ -86,8 +86,8 @@ const modes = ['동시 변경 제어 미적용', '공통 User 행 비관락 적�
     ];
     const points = (amount: number) => amount.toLocaleString('ko-KR') + 'P';
 
-    function render(index: number) {
-      const steps = scenarios[Number(new FormData(form).get('mode'))];
+    function render(index: number, mode = Number(new FormData(form).get('mode'))) {
+      const steps = scenarios[mode];
       const current = steps[index];
       const finished = index === steps.length - 1;
       db.textContent = points(current.balance);
@@ -111,7 +111,7 @@ const modes = ['동시 변경 제어 미적용', '공통 User 행 비관락 적�
 
     button.addEventListener('click', () => render(progress.value + 1));
     form.addEventListener('change', () => render(0));
-    form.addEventListener('reset', () => queueMicrotask(() => render(0)));
+    form.addEventListener('reset', () => render(0, 0));
     render(0);
   }
 </script>

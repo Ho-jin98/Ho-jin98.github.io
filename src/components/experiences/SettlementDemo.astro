@@ -40,10 +40,7 @@ const filters = [
     const payment = result.querySelector('[data-payment]')!;
     const reason = result.querySelector('p')!;
 
-    function update() {
-      const data = new FormData(form);
-      const elapsed = data.get('elapsed') === '25시간 경과';
-      const appeal = data.get('appeal') !== '없음';
+    function render(elapsed: boolean, appeal: boolean) {
       title.textContent = appeal ? '관리자 판정 대기' : elapsed ? '책임비 정산 가능' : '이의제기 기간 진행 중';
       batch.textContent = !elapsed ? '시간 조건 미충족' : appeal ? '처리 대상에서 제외' : '처리 대상';
       payment.textContent = appeal ? '관리자 판정까지 보류' : elapsed ? '확정 배치에서 정산 가능' : '대기';
@@ -53,8 +50,12 @@ const filters = [
       reason.textContent = [time, followUp].join(' ').trim();
     }
 
-    form.addEventListener('change', update);
-    form.addEventListener('reset', () => queueMicrotask(update));
+    form.addEventListener('change', () => {
+      const data = new FormData(form);
+      render(data.get('elapsed') === '25시간 경과', data.get('appeal') !== '없음');
+    });
+    // The reset event fires before the browser restores the radio defaults.
+    form.addEventListener('reset', () => render(false, false));
   }
 </script>
 
