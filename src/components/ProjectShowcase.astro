@@ -6,11 +6,6 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const metadata = [
-  { label: '프로젝트 유형', value: project.team },
-  { label: '개발 기간', value: project.period },
-  ...(project.participants ? [{ label: '참여 인원', value: project.participants }] : []),
-];
 ---
 
 <section
@@ -37,15 +32,6 @@ const metadata = [
       <div class="project-showcase__description" data-reveal>
         <p>{project.description}</p>
       </div>
-
-      <dl class="project-showcase__meta" data-reveal>
-        {metadata.map((item) => (
-          <div>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
 
       <div class="case-study-link-wrap" data-reveal>
         <a class="case-study-link magnetic" href={project.href}>

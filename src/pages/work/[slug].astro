@@ -24,7 +24,7 @@ const { project } = Astro.props;
             <dl data-reveal>
               <div><dt>프로젝트 유형</dt><dd>{project.team}</dd></div>
               <div><dt>개발 기간</dt><dd>{project.period} / {project.duration}</dd></div>
-              {project.participants && <div><dt>참여 인원</dt><dd>{project.participants}</dd></div>}
+              <div><dt>참여 인원</dt><dd>{project.participants}</dd></div>
             </dl>
           </div>
           <div class="work-art" id={project.slug} aria-hidden="true" data-reveal>
