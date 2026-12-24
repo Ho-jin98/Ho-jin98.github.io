@@ -59,6 +59,7 @@
   overflow: hidden;
 }
 .work-art .project-showcase__number { font-size: 80cqw; }
+#gyeonsaengbogam.work-art .project-showcase__number { white-space: nowrap; }
 .work-art .project-showcase__block { transform: rotate(7deg); }
 #k-server.work-art .project-showcase__block { transform: rotate(-7deg); }
 .overview-notes {

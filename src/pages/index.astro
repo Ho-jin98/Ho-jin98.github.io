@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { profile, projects } from '../data/portfolio';
+
+const contactNumber = String(projects.length + 2).padStart(2, '0');
 ---
 
 <BaseLayout
@@ -40,7 +42,7 @@ import { profile, projects } from '../data/portfolio';
         <span class="drag-cue__circle">↓</span>
         <span>
           SCROLL OR CLICK TO EXPLORE
-          <small>01 — 05</small>
+          <small>01 — {contactNumber}</small>
         </span>
       </a>
     </section>
@@ -49,7 +51,7 @@ import { profile, projects } from '../data/portfolio';
 
     <section id="contact" class="panel panel--contact" data-panel aria-labelledby="contact-title">
       <div class="section-index mono-label">
-        <span>05</span>
+        <span>{contactNumber}</span>
         <span>CONTACT</span>
       </div>
 
@@ -105,7 +107,7 @@ import { profile, projects } from '../data/portfolio';
     {projects.map(project => (
       <a href={`#${project.slug}`} aria-label={project.landingTitle}><i></i><span>{project.number}</span></a>
     ))}
-    <a href="#contact" aria-label="연락처"><i></i><span>05</span></a>
+    <a href="#contact" aria-label="연락처"><i></i><span>{contactNumber}</span></a>
   </aside>
 
   <nav class="panel-controls" aria-label="화면 이동" hidden>

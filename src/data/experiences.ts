@@ -54,6 +54,15 @@ const overviews: Record<string, Overview> = {
       { slug: 'parallel-search', title: 'CompletableFuture 기반 통합 검색 병렬 조회' },
     ],
   },
+  gyeonsaengbogam: {
+    duration: '2주',
+    summary: 'PortOne 외부 결제 API를 연동한 주문 및 결제 서비스입니다. AWS 기반 서비스 인프라 구축과 HTTPS 통신 환경 구성, 배포 자동화를 담당하고 실제 배포 환경에서 DB 연결 및 외부 결제 API 연동을 검증했습니다.',
+    roles: ['팀장 | AWS 클라우드 인프라 구축', 'HTTPS 통신 환경 구성', 'GitHub Actions 기반 배포 자동화'],
+    entries: [
+      { slug: 'aws-infrastructure', title: 'AWS 기반 서비스 인프라 구축' },
+      { slug: 'deployment-automation', title: 'GitHub Actions 기반 배포 자동화' },
+    ],
+  },
 };
 
 export const work = projects.map(project => {

@@ -1,0 +1,122 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+import Flow from './Flow.astro';
+
+export const lead = 'AWS 기반 네트워크 환경에서 애플리케이션과 데이터베이스를 분리하고, 도메인 연결 및 HTTPS 통신이 가능한 서비스 배포 환경을 구축했습니다.';
+---
+
+<section aria-labelledby="part-01">
+  <h2 id="part-01"><span>01</span>서비스 배포 환경 구축</h2>
+  <p>팀에서 개발한 주문 및 결제 서비스를 외부에서 접근할 수 있는 환경에 배포하고자 했습니다.</p>
+  <p>프론트엔드와 백엔드 간 연동 및 외부 결제 API를 검증하기 위해 AWS 기반 애플리케이션 실행 환경과 데이터베이스를 구성하고, 네트워크 접근 제어 및 외부 요청 처리를 위한 인프라를 구축했습니다.</p>
+  <ArticleFigure label="논리 구성도" title="서비스 인프라 구성"
+    caption="사용한 주요 구성 요소와 논리적인 연결 관계를 나타낸 구성도입니다. 실제 서브넷 분리 및 리소스별 배치 위치를 재현한 것은 아닙니다.">
+    <div class="external">
+      <div class="visual-node">Client</div>
+      <span>DNS 조회 ↔</span>
+      <div class="visual-node">Route 53</div>
+      <span class="down">HTTPS ↓</span>
+    </div>
+    <div class="network">
+      <div class="visual-panel">
+        <strong>EC2</strong>
+        <Flow steps={['Caddy Reverse Proxy', 'Spring Boot Application']} />
+      </div>
+      <div class="down" aria-hidden="true">↓</div>
+      <div class="visual-panel"><strong>RDS (MySQL)</strong></div>
+      <div class="network-info">
+        <span><b>AWS VPC</b> · Subnet 기반 네트워크 환경</span>
+        <span><b>Security Group</b> · 네트워크 접근 제어</span>
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-02">
+  <h2 id="part-02"><span>02</span>애플리케이션과 DB 실행 환경 분리</h2>
+  <p>EC2에 Spring Boot 애플리케이션을 배포하고, 데이터베이스는 RDS(MySQL)를 이용하여 별도로 구성했습니다.</p>
+  <p>VPC / Subnet 기반 네트워크 환경에서 Security Group을 이용해 네트워크 접근을 제어하고, 애플리케이션이 배포 환경의 데이터베이스에 연결되도록 구성했습니다.</p>
+  <p>Spring Profiles를 활용하여 배포 환경에 필요한 설정을 구분했습니다.</p>
+  <ArticleFigure label="실행 환경" title="애플리케이션과 데이터베이스의 역할 분리">
+    <Flow steps={[['EC2', 'Spring Boot 애플리케이션 실행'], ['RDS', 'MySQL 데이터 관리']]} />
+  </ArticleFigure>
+  <ArticleFigure label="Spring Profiles" title="실행 환경별 설정 구분">
+    <div class="visual-comparison">
+      <div class="visual-panel"><strong>로컬 개발 환경</strong>로컬 실행 설정</div>
+      <div class="visual-panel"><strong>배포 환경</strong>prod 프로필 설정</div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-03">
+  <h2 id="part-03"><span>03</span>도메인 및 HTTPS 통신 환경 구성</h2>
+  <p>외부에서 백엔드 API에 접근할 수 있도록 도메인을 연결하고, Route 53을 이용해 DNS를 관리했습니다.</p>
+  <p>EC2에서는 Caddy를 리버스 프록시로 구성하여 외부 HTTPS 요청을 Spring Boot 애플리케이션으로 전달하도록 했습니다.</p>
+  <p>또한 배포 환경의 API 주소와 프론트엔드 요청을 고려하여 CORS 설정을 적용했습니다.</p>
+  <ArticleFigure label="DNS와 HTTPS" title="외부 요청 처리 흐름">
+    <div class="visual-comparison">
+      <div class="visual-panel">
+        <strong>DNS 조회 과정</strong>
+        <Flow vertical steps={['Client의 도메인 조회', ['DNS 조회', 'Route 53의 DNS 정보'], '서버 주소 확인']} />
+      </div>
+      <div class="visual-panel">
+        <strong>실제 API 요청 과정</strong>
+        <Flow vertical steps={['Client', 'HTTPS 요청', 'Caddy', 'Spring Boot Application']} />
+      </div>
+    </div>
+  </ArticleFigure>
+</section>
+
+<section aria-labelledby="part-04">
+  <h2 id="part-04"><span>04</span>배포 환경 동작 검증</h2>
+  <p>인프라 구축 이후 로컬 환경이 아닌 실제 배포 환경에서 애플리케이션과 DB의 연결 및 외부 API 연동을 확인했습니다.</p>
+  <ArticleFigure label="연동 검증" title="당시 배포 환경 테스트 기록">
+    <table>
+      <thead><tr><th scope="col">검증 항목</th><th scope="col">확인 내용</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">DB 연결</th><td>배포 DB 연결 및 상품 데이터 조회</td></tr>
+        <tr><th scope="row">HTTPS</th><td>인증서 정상 동작 확인</td></tr>
+        <tr><th scope="row">CORS</th><td>배포 프론트엔드 요청 허용</td></tr>
+        <tr><th scope="row">회원 기능</th><td>회원가입 및 로그인 요청 확인</td></tr>
+        <tr><th scope="row">외부 시스템 연동</th><td>배포 환경에서 PortOne 결제 연동 테스트 수행</td></tr>
+      </tbody>
+    </table>
+  </ArticleFigure>
+  <p>기능 개발에서 끝나는 것이 아니라, 개발된 기능이 외부에서 접근 가능한 배포 환경에서도 동작하도록 애플리케이션, 네트워크, 데이터베이스 및 외부 서비스 간 연결 관계를 구성하는 경험을 했습니다.</p>
+</section>
+
+<style>
+  .external {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: clamp(0.4rem, 3cqi, 1.5rem);
+    text-align: center;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .external .visual-node { padding: 0.75rem 0.25rem; color: var(--ink); }
+  .external span { font-size: 0.9em; }
+  .network {
+    padding: var(--figure-padding);
+    border: 1px solid var(--wire);
+    border-radius: var(--node-radius);
+    text-align: center;
+    background: var(--paper);
+  }
+  .network .visual-panel { background: var(--paper-deep); }
+  .network .visual-panel > strong:only-child { margin: 0; }
+  .network-info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 0.5rem 1rem;
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.9em;
+    text-wrap: balance;
+  }
+  .network-info b { color: var(--accent-dark); }
+  th:first-child { white-space: nowrap; }
+  section table td { white-space: normal; text-wrap: balance; }
+</style>

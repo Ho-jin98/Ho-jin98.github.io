@@ -22,6 +22,8 @@ import * as searchRankingSeparation from '../../../../components/experiences/Sea
 import * as cacheInvalidation from '../../../../components/experiences/CacheInvalidation.astro';
 import * as rankingRecovery from '../../../../components/experiences/RankingRecovery.astro';
 import * as parallelSearch from '../../../../components/experiences/ParallelSearch.astro';
+import * as awsInfrastructure from '../../../../components/experiences/AwsInfrastructure.astro';
+import * as deploymentAutomation from '../../../../components/experiences/DeploymentAutomation.astro';
 import { work } from '../../../../data/experiences';
 
 export function getStaticPaths() {
@@ -47,6 +49,8 @@ export function getStaticPaths() {
     ['readys7/cache-invalidation', cacheInvalidation],
     ['readys7/ranking-recovery', rankingRecovery],
     ['readys7/parallel-search', parallelSearch],
+    ['gyeonsaengbogam/aws-infrastructure', awsInfrastructure],
+    ['gyeonsaengbogam/deployment-automation', deploymentAutomation],
   ];
   const articles = new Map<string, Article>();
   for (const [key, article] of registrations) {
