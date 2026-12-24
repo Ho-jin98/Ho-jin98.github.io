@@ -7,7 +7,7 @@ export const lead = '웹 계층 테스트에서 발생한 JPA 관련 빈 생성 
 
 <section aria-labelledby="part-01">
   <h2 id="part-01"><span>01</span>웹 계층 테스트의 오류 발생</h2>
-  <p>@WebMvcTest는 컨트롤러와 관련된 웹 계층을 중심으로 테스트 환경을 구성하며, JPA 관련 구성 요소는 기본적으로 포함하지 않는 것으로 알고 있습니다.</p>
+  <p>@WebMvcTest는 컨트롤러를 비롯한 웹 계층을 중심으로 테스트 환경을 구성하며, JPA 관련 구성 요소는 기본적으로 포함하지 않습니다.</p>
   <p>인증 컨트롤러의 요청과 응답을 검증하기 위해 웹 계층 테스트를 작성했지만, 테스트 환경을 구성하는 과정에서 JPA 관련 빈 생성 오류가 발생했습니다.</p>
   <ArticleFigure label="당시 오류 기록" title="웹 계층 테스트의 ApplicationContext 생성 실패"
     caption="당시 프로젝트 README에 기록한 오류 정보를 요약했습니다.">
