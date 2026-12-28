@@ -3,13 +3,13 @@ import ArticleFigure from './ArticleFigure.astro';
 import Flow from './Flow.astro';
 import SearchRankingDemo from './SearchRankingDemo.astro';
 
-export const lead = '검색 결과 캐싱으로 인해 인기 검색어 집계가 생략될 수 있는 구조를 확인하고, 조회 전용 서비스와 인기 검색어 처리 범위를 분리했습니다.';
+export const lead = '캐시에서 검색 결과를 가져올 때도 인기 검색어 집계 조건을 확인할 수 있도록 조회와 집계 로직을 분리했습니다.';
 ---
 
 <section aria-labelledby="part-01">
   <h2 id="part-01"><span>01</span>검색 결과 캐싱에 따른 집계 문제</h2>
   <p>통합 검색 기능에는 검색 결과 조회뿐만 아니라 인기 검색어 집계도 포함되어 있었습니다.</p>
-  <p>기존 검색 메서드 전체에 @Cacheable이 적용된 상태에서 인기 검색어 집계 로직이 추가되면서, 캐시 적중 시 메서드 내부의 집계 로직이 실행되지 않을 수 있었습니다.</p>
+  <p>기존에는 검색 메서드 전체에 @Cacheable을 적용해 캐시에 검색 결과가 있으면 메서드 안의 인기 검색어 집계까지 생략됐습니다.</p>
   <p>검색 결과는 재사용하더라도 인기 검색어 집계 여부는 각 검색 요청에서 판단할 필요가 있었습니다.</p>
   <ArticleFigure label="기존 처리 구조" title="캐시 적중 시 생략되는 집계 로직">
     <Flow steps={['검색 요청', '@Cacheable이 적용된 검색 메서드']} />
@@ -29,9 +29,8 @@ export const lead = '검색 결과 캐싱으로 인해 인기 검색어 집계�
 
 <section aria-labelledby="part-02">
   <h2 id="part-02"><span>02</span>조회 전용 서비스 분리</h2>
-  <p>검색 결과 조회와 인기 검색어 집계는 처리 목적이 다르므로 캐시 적용 범위를 조회 기능으로 제한하는 것이 적절하다고 판단했습니다.</p>
-  <p><strong>조회 전용 서비스를 별도로 분리</strong>하고 해당 서비스에만 @Cacheable을 적용했습니다.</p>
-  <p>검색 서비스에서는 캐시 적중 여부와 관계없이 조회 결과를 전달받은 이후 인기 검색어 집계 조건을 확인하도록 변경했습니다.</p>
+  <p>검색 결과를 조회하는 서비스를 분리하고 <strong>조회 메서드에만 @Cacheable을 적용</strong>했습니다.</p>
+  <p>검색 서비스에서는 캐시 적중 여부와 관계없이 검색 결과가 있을 때 인기 검색어 집계 조건을 확인하도록 변경했습니다.</p>
   <ArticleFigure label="개선 처리 구조" title="검색 결과 조회와 인기 검색어 집계 분리">
     <Flow vertical steps={['검색 요청', '검색 서비스']} />
     <div class="down" aria-hidden="true">↓</div>
@@ -43,7 +42,8 @@ export const lead = '검색 결과 캐싱으로 인해 인기 검색어 집계�
     <div class="down" aria-hidden="true">↓</div>
     <Flow vertical steps={['검색 서비스에서 결과 수신', '검색 결과 유무 및 인기 검색어 집계 조건 확인', '통합 검색 응답']} />
   </ArticleFigure>
-  <p>검색 결과가 존재하는 경우에 인기 검색어 집계를 진행하도록 구성했으며, <strong>동일 사용자와 검색어에 대해서는 5분 동안</strong> 중복 집계를 제한했습니다.</p>
+  <p>로그인 사용자의 반복 검색이 순위에 미치는 영향을 줄이기 위해 검색어의 앞뒤 공백을 제거하고 소문자로 변환했습니다.</p>
+  <p>사용자 ID와 변환한 검색어를 조합한 Redis 키에 <strong>setIfAbsent()와 TTL 5분</strong>을 적용했습니다. 키를 새로 저장한 경우에만 집계하고, 키가 남아 있는 동안 같은 사용자의 같은 검색어는 다시 집계하지 않았습니다.</p>
 </section>
 
 <section aria-labelledby="part-03">

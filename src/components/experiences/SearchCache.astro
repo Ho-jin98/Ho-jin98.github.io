@@ -9,7 +9,9 @@ export const lead = 'QueryDSL 기반의 통합 검색과 페이지네이션을 �
   <h2 id="part-01"><span>01</span>여러 도메인의 통합 검색</h2>
   <p>Ready’s7은 개발자와 프로젝트 의뢰자를 연결하는 서비스였습니다.</p>
   <p>사용자가 하나의 검색어로 프로젝트, 개발자, 카테고리, 기술 스택을 함께 조회할 수 있도록 통합 검색을 구현했습니다.</p>
-  <p>각 도메인의 검색 조건을 QueryDSL로 구성하고 페이지네이션을 적용한 후, 조회 결과를 하나의 통합 검색 응답으로 반환하도록 구현했습니다.</p>
+  <p>네 도메인의 검색 쿼리를 QueryDSL로 직접 작성했습니다. BooleanBuilder로 도메인별 검색 조건을 구성하고 DTO Projection과 페이징을 적용해 하나의 통합 검색 API로 제공했습니다.</p>
+  <p>이후 인덱싱을 담당한 팀원들이 프로젝트, 개발자, 기술 스택 검색을 FULLTEXT 방식으로 변경했습니다. 카테고리 검색은 QueryDSL 방식을 유지했고, 저는 통합 검색 서비스 구조와 캐시 전략, 인기 검색어 집계, 병렬 조회를 개선했습니다.</p>
+  <p>GitHub에서 <a href="https://github.com/Ready-s7/Readys7-project/commit/7ab1d514" target="_blank" rel="noreferrer"><u>검색 쿼리 작성</u> ↗</a>, <a href="https://github.com/Ready-s7/Readys7-project/commit/ae2e38d4" target="_blank" rel="noreferrer"><u>통합 검색 V1 구현</u> ↗</a>, <a href="https://github.com/Ready-s7/Readys7-project/commit/3c5a9b40" target="_blank" rel="noreferrer"><u>개발자 검색 추가</u> ↗</a> 내역을 확인하실 수 있습니다.</p>
   <ArticleFigure label="검색 구조" title="하나의 검색어로 조회하는 4개 도메인">
     <Flow vertical steps={['통합 검색 요청', '검색어 및 페이지 조건']} />
     <div class="down" aria-hidden="true">↓</div>
@@ -39,7 +41,7 @@ export const lead = 'QueryDSL 기반의 통합 검색과 페이지네이션을 �
   <p>당시 프로젝트는 단일 서버 환경이었지만, 향후 서버 인스턴스가 증가하는 상황도 고려했습니다.</p>
   <p>로컬 캐시는 서버마다 별도로 저장되므로 여러 서버가 동일한 검색 결과를 공유하기 어렵고, 캐시 상태에도 차이가 발생할 수 있습니다.</p>
   <p>프로젝트에서는 이미 채팅 기능의 Pub/Sub 등을 위해 Redis를 사용하고 있었으므로 별도의 캐시 인프라를 추가하지 않고 <strong>기존 Redis를 활용</strong>하는 것이 적절하다고 판단했습니다.</p>
-  <ArticleFigure label="구조 비교" title="로컬 캐시와 Redis 공유 캐시">
+  <ArticleFigure label="구조 비교" title="서버를 두 대로 늘렸을 때의 캐시 구조 예시">
     <div class="visual-comparison">
       <div class="visual-panel">
         <strong>Before / Caffeine</strong>

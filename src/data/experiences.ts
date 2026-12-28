@@ -15,7 +15,7 @@ interface Overview {
 const overviews: Record<string, Overview> = {
   hankkipot: {
     duration: '6주',
-    summary: '대학생 식사 매칭에서 약속 참석 여부를 확인하고, 만남 결과에 따라 예치한 포인트(책임비)를 정산하는 기능을 구현했습니다.',
+    summary: '대학생 식사 매칭에서 약속 참석 여부를 확인하고, 노쇼 판정과 예치한 포인트(책임비)의 정산 시점을 분리했습니다.',
     roles: ['그룹 만남 인증과 위치 정보 관리', '노쇼 판정 및 이의제기 처리', '관리자 처리 정책 및 API', '서비스 구조 개선'],
     entries: [
       { slug: 'gps-qr-verification', title: '그룹 매칭의 GPS / QR 인증 및 완료 상태 관리' },
@@ -30,7 +30,7 @@ const overviews: Record<string, Overview> = {
   },
   'k-server': {
     duration: '10일',
-    summary: '서비스 내부 포인트로 메뉴를 주문하는 개인 프로젝트입니다. 주문, 충전, 취소 간 잔액 정합성과 거래 기록을 고려하고 주문 이후 상태 변경과 인기 메뉴 집계를 비동기로 처리했습니다.',
+    summary: '서비스 내부 포인트로 메뉴를 주문하는 개인 프로젝트입니다. 주문, 충전, 취소 시 사용자 행을 잠그고 포인트 잔액을 변경했습니다. 주문 이후 상태 변경과 인기 메뉴 집계를 비동기로 처리했습니다.',
     roles: ['전체 백엔드 설계 및 구현', '주문 및 포인트 관리', '이벤트 처리 및 인기 메뉴 집계'],
     entries: [
       { slug: 'point-concurrency', title: '주문 / 충전 / 취소 간 포인트 동시성 제어' },
@@ -38,19 +38,19 @@ const overviews: Record<string, Overview> = {
       { slug: 'point-history', title: '포인트 거래 이력 저장 시점 개선' },
       { slug: 'kafka-publication', title: 'Kafka 이벤트 발행 시점 및 실패 대응' },
       { slug: 'menu-ranking', title: '인기 메뉴 집계 오류 분석 및 해결' },
-      { slug: 'order-integrity', title: '중복 주문 항목 처리 및 주문 데이터 무결성' },
+      { slug: 'order-integrity', title: '주문 항목 중복 저장 방지 및 거래 금액 보존' },
       { slug: 'jpa-auditing', title: 'JPA Auditing 설정에 따른 테스트 오류 해결' },
     ],
   },
   readys7: {
     duration: '3주',
     summary: '개발자와 의뢰자를 연결하는 용역 매칭 플랫폼입니다. 검색 비용과 캐싱이 집계 및 데이터 최신성에 미치는 영향을 고려했습니다.',
-    roles: ['회원 API 및 기존 인증 구조 확장', '초기 통합 검색 및 인기 검색어 기능', 'Redis 캐시 적용'],
+    roles: ['회원 / 클라이언트 / 관리자 API 개발', '기존 인증·인가 구조 확장', '통합 검색 및 인기 검색어 기능 구현', '검색 캐시 전략 설계 및 적용'],
     entries: [
-      { slug: 'search-cache', title: '4개 도메인 통합 검색 및 Redis 캐시 전환' },
+      { slug: 'search-cache', title: 'QueryDSL 기반 통합 검색 및 Redis 캐시 전환' },
       { slug: 'search-ranking-separation', title: '검색 결과 캐시와 인기 검색어 집계 분리' },
       { slug: 'cache-invalidation', title: '데이터 변경에 따른 검색 캐시 무효화' },
-      { slug: 'ranking-recovery', title: '인기 검색어 점수 증가 및 복구 방식 개선' },
+      { slug: 'ranking-recovery', title: '인기 검색어 동시 갱신 및 랭킹 복구 방식 개선' },
       { slug: 'parallel-search', title: 'CompletableFuture 기반 통합 검색 병렬 조회' },
     ],
   },

@@ -27,8 +27,8 @@ export const lead = '기존 검색어의 점수 증가를 DB 연산으로 처리
 
 <section aria-labelledby="part-02">
   <h2 id="part-02"><span>02</span>기존 검색어의 동시 점수 증가</h2>
-  <p>기존에는 검색어의 누적 점수를 조회한 이후 애플리케이션에서 점수를 1 증가시키고 저장하는 구조였습니다.</p>
-  <p>여러 요청이 동일한 점수를 조회한 경우 각 요청의 증가 결과가 모두 반영되지 않을 가능성이 있었습니다.</p>
+  <p>기존에는 검색어의 누적 검색 횟수를 조회한 뒤 애플리케이션에서 1을 더해 저장했습니다.</p>
+  <p>여러 요청이 동시에 같은 값을 읽고 각각 1을 더해 저장하면 일부 증가분이 누락될 수 있었습니다.</p>
   <ArticleFigure label="문제 상황" title="동일 검색어의 동시 점수 갱신 예시">
     <Flow steps={['초기 누적 점수 100']} />
     <div class="down" aria-hidden="true">↓</div>
@@ -44,7 +44,7 @@ export const lead = '기존 검색어의 점수 증가를 DB 연산으로 처리
     </div>
     <Metrics items={[['정상 기대 점수', '102'], ['기존 방식의 예시 결과', '101']]} />
   </ArticleFigure>
-  <p>기존 검색어의 누적 점수를 조회하여 증가시키는 대신 JPQL UPDATE를 사용하여 <strong>DB에서 현재 점수를 직접 1 증가</strong>시키도록 변경했습니다.</p>
+  <p>기존 검색어는 JPQL UPDATE로 <strong>DB에 저장된 현재 검색 횟수를 직접 1씩 증가</strong>시키도록 변경했습니다.</p>
   <ArticleFigure label="개선 처리 방식" title="DB에서 수행하는 점수 증가 연산">
     <Flow vertical steps={[
       '초기 누적 점수 100',
@@ -62,7 +62,6 @@ export const lead = '기존 검색어의 점수 증가를 DB 연산으로 처리
 
 <section aria-labelledby="part-04">
   <h2 id="part-04"><span>04</span>실제 누적 점수를 반영한 복구</h2>
-  <p>Redis의 점수를 일괄적으로 1씩 증가시키는 대신 DB에 저장된 각 검색어의 <strong>실제 누적 점수를 ZSet에 저장</strong>하도록 변경했습니다.</p>
-  <p>이를 통해 상위 검색어 목록뿐만 아니라 검색어 간 누적 점수의 차이도 함께 복구할 수 있도록 개선했습니다.</p>
+  <p>Redis 랭킹이 비어 있을 때 MySQL에서 상위 10개 검색어를 조회한 뒤 <strong>각 검색어의 누적 검색 횟수를 Redis Sorted Set의 점수로 직접 저장</strong>하도록 변경했습니다.</p>
   <RecoveryDemo />
 </section>

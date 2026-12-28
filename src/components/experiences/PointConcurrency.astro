@@ -4,7 +4,7 @@ import Flow from './Flow.astro';
 import Metrics from './Metrics.astro';
 import ConcurrencyDemo from './ConcurrencyDemo.astro';
 
-export const lead = '동일 사용자의 포인트 잔액을 변경하는 주문, 충전, 취소에 공통 DB 비관락을 적용하고, 주문 요청에는 Redis 분산락을 추가하여 동시 요청을 제어했습니다.';
+export const lead = '동일 사용자의 포인트 잔액을 변경하는 주문, 충전, 취소에 공통으로 DB의 비관적 쓰기 락을 적용하고, 주문 요청에는 Redis 분산락을 추가하여 동시 요청을 제어했습니다.';
 ---
 
 <section aria-labelledby="part-01">
@@ -29,16 +29,16 @@ export const lead = '동일 사용자의 포인트 잔액을 변경하는 주문
 </section>
 
 <section aria-labelledby="part-02">
-  <h2 id="part-02"><span>02</span>DB 비관락과 Redis 분산락 적용</h2>
-  <p>주문, 충전, 취소에서 공통으로 접근하는 데이터가 사용자 잔액이므로 사용자 행을 기준으로 DB 비관락을 적용했습니다.</p>
-  <p>비관락은 트랜잭션에서 데이터에 잠금을 설정하여 다른 트랜잭션의 동시 변경을 제한하는 방식입니다.</p>
+  <h2 id="part-02"><span>02</span>DB의 비관적 쓰기 락과 Redis 분산락 적용</h2>
+  <p>주문, 충전, 취소에서 공통으로 접근하는 데이터가 사용자 잔액이므로 사용자 행을 기준으로 DB의 비관적 쓰기 락을 적용했습니다.</p>
+  <p>비관적 쓰기 락은 트랜잭션에서 데이터에 잠금을 설정하여 다른 트랜잭션의 동시 변경을 제한하는 방식입니다.</p>
   <p>주문, 충전, 취소 모두 <strong>동일한 사용자 행을 잠근 후</strong> 잔액을 확인하고 변경하도록 구성했습니다.</p>
   <ArticleFigure label="동시성 제어 구조" title="포인트 변경 경로별 잠금 적용">
     <div class="paths">
       <strong>주문 요청</strong><strong>충전 요청</strong><strong>취소 요청</strong>
       <div class="redis visual-node">사용자별 Redis 분산락</div>
       <div class="shared visual-node">DB 트랜잭션</div>
-      <div class="shared lock">동일한 User 행 비관락</div>
+      <div class="shared lock">동일한 User 행 비관적 쓰기 락</div>
       <div class="visual-node">포인트 차감</div>
       <div class="visual-node">포인트 증가</div>
       <div class="visual-node">포인트 환불</div>
@@ -58,9 +58,9 @@ export const lead = '동일 사용자의 포인트 잔액을 변경하는 주문
 
 <section aria-labelledby="part-04">
   <h2 id="part-04"><span>04</span>k6 동시 요청 검증</h2>
-  <p>동일 사용자에게 여러 주문 및 충전 요청을 발생시키고, 요청 처리 결과와 최종 포인트 잔액을 확인했습니다.</p>
+  <p>프로젝트 개발 중 애플리케이션 인스턴스 하나를 실행하고 k6로 동일 사용자의 동시 주문과 동시 충전을 각각 테스트했습니다. 최종 Facade 구조를 적용한 뒤 같은 테스트를 다시 실행했는지는 확인하지 못했습니다.</p>
   <ArticleFigure label="실제 측정 결과" title="동일 사용자 동시 주문 100건">
-    <div>초기 잔액 9,000P · 주문 금액 3,000P · 전체 주문 요청 100건</div>
+    <div>초기 잔액 9,000P · 건당 주문 금액 3,000P · 전체 주문 요청 100건</div>
     <Metrics items={[['HTTP 201', '3건'], ['HTTP 409', '97건'], ['최종 잔액', '0P']]} />
   </ArticleFigure>
   <ArticleFigure label="실제 측정 결과" title="동일 사용자 동시 충전 50건">
@@ -68,7 +68,7 @@ export const lead = '동일 사용자의 포인트 잔액을 변경하는 주문
     <Metrics items={[['성공', '50건'], ['잔액 증가', '50,000P']]} />
     <Flow steps={[['초기 잔액', '1,629,000P'], ['최종 잔액', '1,679,000P']]} />
   </ArticleFigure>
-  <p>동일 사용자에 대한 동시 주문 및 동시 충전 테스트에서 각각 기대한 최종 잔액과 실제 잔액이 일치하는 것을 확인했습니다.</p>
+  <p>두 테스트 모두 최종 잔액이 기대한 값과 일치했습니다. 주문 요청에 대한 HTTP 409 응답은 잔액이 부족하거나 분산락을 획득하지 못했을 때 발생할 수 있어 97건을 원인별로 구분할 수는 없었습니다.</p>
 </section>
 
 <style>

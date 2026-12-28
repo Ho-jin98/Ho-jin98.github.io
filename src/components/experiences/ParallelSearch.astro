@@ -17,16 +17,15 @@ const timelines = [
   <h2 id="part-01"><span>01</span>순차적으로 수행되는 통합 검색</h2>
   <p>통합 검색에서는 프로젝트, 카테고리, 기술 스택, 개발자 데이터를 각각 조회한 이후 하나의 응답으로 구성했습니다.</p>
   <p>기존에는 앞선 도메인의 조회가 완료된 후 다음 도메인을 조회하는 순차 실행 구조였습니다.</p>
-  <p>각 도메인은 동일한 검색 조건을 사용하지만 이전 조회 결과를 다음 조회의 조건으로 사용하지 않았으므로 <strong>독립적으로 실행</strong>할 수 있다고 판단했습니다.</p>
+  <p>각 도메인의 조회는 다른 도메인의 조회 결과에 의존하지 않아 독립적으로 실행할 수 있었습니다.</p>
 </section>
 
 <section aria-labelledby="part-02">
   <h2 id="part-02"><span>02</span>CompletableFuture 기반 병렬 조회</h2>
-  <p>CompletableFuture는 비동기 작업의 실행과 완료 결과를 관리하고 여러 작업의 결과를 조합할 수 있는 Java 기능입니다.</p>
-  <p>각 도메인의 조회를 별도의 비동기 작업으로 제출하고, <strong>네 작업이 모두 완료되면</strong> 조회 결과를 통합하여 응답을 생성하도록 변경했습니다.</p>
-  <p>supplyAsync를 사용하여 영역별 조회 작업을 제출하고, allOf와 join을 사용하여 모든 조회가 완료될 때까지 기다리도록 구성했습니다.</p>
+  <p>캐시에 검색 결과가 없을 때 순차 조회로 누적되는 대기 시간을 줄이고자 CompletableFuture를 사용했습니다.</p>
+  <p>네 도메인의 조회 작업을 기존 Executor에 각각 제출하고 <strong>모든 조회가 끝나면</strong> 결과를 모아 하나의 통합 검색 응답을 구성했습니다.</p>
   <ArticleFigure label="개선 조회 구조" title="독립적인 검색 작업의 병렬 실행">
-    <Flow vertical steps={['검색 요청', '기존 Executor에 조회 작업 제출']} />
+    <Flow vertical steps={['검색 요청 · 캐시 미적중', '기존 Executor에 조회 작업 제출']} />
     <div class="down" aria-hidden="true">↓</div>
     <div class="tasks independent">
       {domains.map(domain => <div class="visual-node">{domain} 조회</div>)}
