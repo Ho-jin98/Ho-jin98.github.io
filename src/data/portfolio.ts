@@ -19,7 +19,7 @@ export const projects = [
     tagline: '대학생 식사 매칭 플랫폼',
     period: '2026.05 ~ 2026.06',
     team: '팀 프로젝트',
-    description: '그룹 매칭의 인증 및 완료 정책, 노쇼 판정과 책임비 정산 시점 분리, 서비스 구조 개선',
+    description: '그룹 매칭의 인증 및 완료 정책, 노쇼 예정 상태 도입과 책임비 정산 시점 분리, 서비스 구조 개선',
     participants: '5인',
     experienceCount: 8,
     href: '/work/hankkipot',

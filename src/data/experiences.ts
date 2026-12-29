@@ -15,7 +15,7 @@ interface Overview {
 const overviews: Record<string, Overview> = {
   hankkipot: {
     duration: '6주',
-    summary: '대학생 식사 매칭에서 약속 참석 여부를 확인하고, 노쇼 판정과 예치한 포인트(책임비)의 정산 시점을 분리했습니다.',
+    summary: '대학생 식사 매칭에서 약속 참석 여부를 확인하는 기능을 구현했습니다. 기존에는 노쇼를 즉시 확정했지만, 노쇼 예정 상태를 도입해 책임비 정산 전에 이의를 제기할 수 있도록 변경했습니다.',
     roles: ['그룹 만남 인증과 위치 정보 관리', '노쇼 판정 및 이의제기 처리', '관리자 처리 정책 및 API', '서비스 구조 개선'],
     entries: [
       { slug: 'gps-qr-verification', title: '그룹 매칭의 GPS / QR 인증 및 완료 상태 관리' },
@@ -34,7 +34,7 @@ const overviews: Record<string, Overview> = {
     roles: ['전체 백엔드 설계 및 구현', '주문 및 포인트 관리', '이벤트 처리 및 인기 메뉴 집계'],
     entries: [
       { slug: 'point-concurrency', title: '주문 / 충전 / 취소 간 포인트 동시성 제어' },
-      { slug: 'lock-commit-order', title: '분산락 해제와 트랜잭션 커밋 순서 개선' },
+      { slug: 'lock-commit-order', title: 'Facade 패턴을 활용한 책임 분리 및 분산락 처리 순서 개선' },
       { slug: 'point-history', title: '포인트 거래 이력 저장 시점 개선' },
       { slug: 'kafka-publication', title: 'Kafka 이벤트 발행 시점 및 실패 대응' },
       { slug: 'menu-ranking', title: '인기 메뉴 집계 오류 분석 및 해결' },
@@ -45,7 +45,7 @@ const overviews: Record<string, Overview> = {
   readys7: {
     duration: '3주',
     summary: '개발자와 의뢰자를 연결하는 용역 매칭 플랫폼입니다. 검색 비용과 캐싱이 집계 및 데이터 최신성에 미치는 영향을 고려했습니다.',
-    roles: ['회원 / 클라이언트 / 관리자 API 개발', '기존 인증·인가 구조 확장', '통합 검색 및 인기 검색어 기능 구현', '검색 캐시 전략 설계 및 적용'],
+    roles: ['회원 / 클라이언트 / 관리자 API', '인증 / 인가', '통합 검색 및 인기 검색어', '검색 캐시 전략 설계 및 적용'],
     entries: [
       { slug: 'search-cache', title: 'QueryDSL 기반 통합 검색 및 Redis 캐시 전환' },
       { slug: 'search-ranking-separation', title: '검색 결과 캐시와 인기 검색어 집계 분리' },

@@ -1,15 +1,15 @@
 ---
 import ArticleFigure from './ArticleFigure.astro';
 import Flow from './Flow.astro';
-import Metrics from './Metrics.astro';
 
-export const lead = '하나의 데이터가 여러 검색 결과에 포함될 수 있어, 관련 데이터를 변경할 때 globalSearch 캐시의 모든 항목을 삭제하도록 구현했습니다.';
+export const lead = '데이터가 변경된 이후에도 이전 검색 결과가 반환될 수 있는 문제를 개선하기 위해 통합 검색 캐시의 무효화 방식을 설계했습니다.';
 ---
 
 <section aria-labelledby="part-01">
   <h2 id="part-01"><span>01</span>데이터 변경 이후의 검색 결과</h2>
-  <p>통합 검색 결과에는 프로젝트, 개발자, 카테고리, 기술 스택의 데이터가 포함되었습니다.</p>
-  <p>검색 결과를 캐시에 저장한 이후 원천 데이터가 변경되면, 캐시 유효시간이 남아 있는 동안 이전 정보가 검색 결과에 반환될 수 있었습니다.</p>
+  <p>통합 검색에서는 프로젝트, 개발자, 카테고리, 기술 스택의 조회 결과를 하나의 응답으로 구성했습니다. 반복 검색에 따른 DB 조회를 줄이기 위해 이 통합 응답을 Redis에 5분 동안 저장하도록 구현했습니다.</p>
+<p>그러나 캐시를 저장한 뒤 프로젝트 제목이나 개발자 프로필이 변경돼도 기존 검색 결과는 캐시에 남아 있을 수 있었습니다.</p>
+<p>데이터 변경 이후의 검색 요청에서 이전 정보가 반환되지 않도록 관련 캐시를 무효화할 필요가 있었습니다.</p>
   <ArticleFigure label="문제 상황" title="원천 데이터 변경 이후의 검색 캐시 예시">
     <Flow steps={[['초기 프로젝트 제목', 'Java 백엔드 프로젝트']]} />
     <div class="down" aria-hidden="true">↓</div>
@@ -28,46 +28,31 @@ export const lead = '하나의 데이터가 여러 검색 결과에 포함될 �
 
 <section aria-labelledby="part-02">
   <h2 id="part-02"><span>02</span>검색 캐시 전체 무효화 선택</h2>
-  <p>하나의 프로젝트나 개발자 정보는 여러 검색어와 페이지의 검색 결과에 포함될 수 있었습니다.</p>
-  <p>데이터가 바뀔 때마다 영향을 받는 검색어와 페이지 조합을 일일이 추적하기 어려웠습니다.</p>
-  <p>그래서 <strong>@CacheEvict의 allEntries 옵션</strong>을 적용해 Redis에서 globalSearch 캐시 영역에 속한 항목만 모두 삭제하도록 구성했습니다.</p>
-  <ArticleFigure label="캐시 무효화 범위" title="하나의 데이터 변경이 여러 검색 결과에 미치는 영향"
-    caption="무효화 대상: globalSearch 캐시 영역">
-    <Flow steps={['변경된 프로젝트 데이터']} />
+  <p>통합 검색 캐시는 <strong>검색어, 페이지 번호, 페이지 크기</strong>를 조합한 키로 관리했습니다.</p>
+<p>하나의 프로젝트는 제목이나 내용에 포함된 여러 검색어의 결과에 나타날 수 있습니다. 같은 검색어라도 페이지 크기가 달라지면 그 프로젝트가 표시되는 페이지 번호가 달라질 수 있습니다.</p>
+<p>따라서 프로젝트가 변경됐을 때 해당 프로젝트를 포함한 캐시 키를 모두 찾으려면 프로젝트와 검색 결과의 관계를 별도로 추적해야 했습니다.</p>
+<p>당시에는 이런 추적 구조를 추가하는 대신 <strong>@CacheEvict의 allEntries 옵션</strong>을 적용해 검색 결과에 영향을 주는 데이터가 바뀔 때 globalSearch 캐시 영역의 모든 항목을 삭제하도록 구성했습니다.</p>
+  <ArticleFigure label="캐시 무효화 범위" title="하나의 프로젝트가 포함된 여러 검색 결과 예시"
+    caption="예시 키는 v2:검색어:페이지 번호:페이지 크기 순서입니다. 무효화 대상은 Redis의 globalSearch 캐시 영역으로 한정했습니다.">
+    <Flow steps={[['제목이 변경된 프로젝트', 'Java 백엔드 프로젝트']]} />
     <div class="down" aria-hidden="true">↓</div>
     <div class="visual-panel">
-      <strong>영향을 받을 수 있는 검색 결과</strong>
+      <strong>변경 전 프로젝트가 포함된 globalSearch 캐시 키 예시</strong>
       <div class="keys">
-        {['Java / 페이지 0', 'Spring / 페이지 0', 'Java / 페이지 1', '백엔드 / 페이지 0'].map(key => (
+        {['v2:java:1:10', 'v2:java:0:20', 'v2:백엔드:0:10'].map(key => (
           <div class="visual-node">{key}</div>
         ))}
       </div>
     </div>
     <div class="down" aria-hidden="true">↓</div>
-    <Flow steps={['통합 검색 캐시 영역 전체 무효화']} />
+    <Flow vertical steps={['프로젝트 ID만으로는 관련 키를 모두 찾기 어려움', 'globalSearch 캐시 영역 전체 무효화']} />
   </ArticleFigure>
 </section>
 
 <section aria-labelledby="part-03">
-  <h2 id="part-03"><span>03</span>데이터 변경 경로에 무효화 적용</h2>
-  <p>제가 <a href="https://github.com/Ready-s7/Readys7-project/commit/caeadae0" target="_blank" rel="noreferrer"><u>캐시 무효화를 적용한 커밋</u> ↗</a>을 기준으로 정리한 변경 범위입니다.</p>
-  <Metrics items={[['적용 서비스', '5개'], ['적용 변경 메서드', '9개']]} />
-  <ArticleFigure label="적용 범위" title="해당 커밋에서 무효화를 적용한 기능">
-    <table>
-      <thead><tr><th scope="col">서비스</th><th scope="col">적용 기능</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">카테고리</th><td>수정 / 삭제</td></tr>
-        <tr><th scope="row">프로젝트</th><td>수정 / 삭제</td></tr>
-        <tr><th scope="row">기술 스택</th><td>수정 / 삭제</td></tr>
-        <tr><th scope="row">회원</th><td>정보 수정 / 삭제</td></tr>
-        <tr><th scope="row">개발자</th><td>프로필 수정</td></tr>
-      </tbody>
-    </table>
-  </ArticleFigure>
-</section>
-
-<section aria-labelledby="part-04">
-  <h2 id="part-04"><span>04</span>무효화 이후 검색 흐름</h2>
+  <h2 id="part-03"><span>03</span>무효화 이후 검색 흐름</h2>
+  <p>캐시 무효화는 검색 결과에 영향을 주는 프로젝트, 카테고리, 기술 스택의 수정 및 삭제와 회원 정보, 개발자 프로필 등의 변경 기능에 적용했습니다.</p>
+  <p>관련 데이터가 변경되면 기존 통합 검색 캐시를 삭제하고, 이후 검색 요청에서 DB의 변경된 데이터를 조회해 새로운 검색 결과를 캐시에 저장하도록 구성했습니다.</p>
   <ArticleFigure label="개선 처리 흐름" title="데이터 변경 이후 검색 결과 재조회">
     <Flow vertical steps={[
       '원천 데이터 변경',
@@ -78,8 +63,8 @@ export const lead = '하나의 데이터가 여러 검색 결과에 포함될 �
       '새로운 검색 결과 캐시 저장 및 반환',
     ]} />
   </ArticleFigure>
-  <p>개별 캐시를 추적하고 갱신하는 복잡성을 줄이는 대신, 변경과 직접 관련이 없는 검색 결과의 캐시도 함께 제거되는 방식을 선택했습니다.</p>
-  <p>데이터 수정 전후의 검색 결과를 비교하는 k6 시나리오도 작성했습니다.</p>
+  <p>이 방식은 변경된 데이터와 관련된 캐시 키를 개별적으로 추적할 필요가 없습니다. 반면 변경과 직접 관련이 없는 검색 결과도 캐시에서 삭제되므로 이후 검색 요청에서 DB를 다시 조회하는 비용이 발생할 수 있습니다.</p>
+<p>당시에는 개별 캐시를 추적하고 관리하는 복잡성을 줄이는 데 우선순위를 두고 전체 무효화 방식을 선택했습니다.</p>
 </section>
 
 <style>

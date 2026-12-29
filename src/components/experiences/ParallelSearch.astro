@@ -37,8 +37,8 @@ const timelines = [
 
 <section aria-labelledby="part-03">
   <h2 id="part-03"><span>03</span>기존 Executor 설정 조정</h2>
-  <p>비동기 조회를 위해 <strong>팀에서 기존에 구성한 Executor</strong>를 재사용했습니다.</p>
-  <p>통합 검색에서 여러 조회 작업을 제출하는 구조로 변경하면서 기본 스레드 수와 최대 스레드 수 설정을 조정했습니다.</p>
+  <p>네 도메인의 조회 작업을 병렬로 실행하기 위해 팀에서 기존에 구성한 Executor를 재사용했습니다.</p>
+<p>통합 검색 요청 하나에서 여러 작업을 제출하는 구조에 맞춰 <strong>기본 스레드 수와 최대 스레드 수를 조정</strong>했습니다.</p>
   <ArticleFigure label="실행 환경 설정" title="기존 Executor 설정 변경">
     <table>
       <thead><tr><th scope="col">설정</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead>

@@ -55,13 +55,9 @@ export const lead = '기존 검색어의 점수 증가를 DB 연산으로 처리
 </section>
 
 <section aria-labelledby="part-03">
-  <h2 id="part-03"><span>03</span>Redis 랭킹 복구 방식의 문제</h2>
-  <p>Redis 인기 검색어 데이터가 비어 있는 경우 MySQL의 상위 검색어를 이용하여 데이터를 복구하는 기능은 <strong>기존에 팀원이 구현</strong>했습니다.</p>
-  <p>기존 복구 방식은 각 검색어의 Redis 점수를 1씩 증가시켰기 때문에 DB에 저장된 실제 누적 점수의 차이가 복구 결과에 반영되지 않았습니다.</p>
-</section>
-
-<section aria-labelledby="part-04">
-  <h2 id="part-04"><span>04</span>실제 누적 점수를 반영한 복구</h2>
+  <h2 id="part-03"><span>03</span>DB 누적 검색 횟수를 반영한 랭킹 복구 개선</h2>
+  <p>기존에는 Redis 인기 검색어 데이터가 비어 있을 때 MySQL에 저장된 상위 검색어를 조회하여 랭킹을 복구하도록 구성되어 있었습니다.</p>
+  <p>그러나 검색어별 누적 횟수를 반영하는 대신 Redis 점수를 각각 1씩 증가시켰기 때문에 DB에 저장된 검색어별 인기도 차이가 복구 결과에 반영되지 않았습니다.</p>
   <p>Redis 랭킹이 비어 있을 때 MySQL에서 상위 10개 검색어를 조회한 뒤 <strong>각 검색어의 누적 검색 횟수를 Redis Sorted Set의 점수로 직접 저장</strong>하도록 변경했습니다.</p>
   <RecoveryDemo />
 </section>
