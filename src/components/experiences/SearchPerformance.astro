@@ -1,16 +1,17 @@
 ---
+import Evidence from './Evidence.astro';
 import ArticleFigure from './ArticleFigure.astro';
 import Metrics from './Metrics.astro';
 ---
 <section id="search-performance" class="benchmark" aria-labelledby="benchmark-title">
   <div class="intro">
     <h2 id="benchmark-title">통합 검색 성능 검증</h2>
-    <p>팀 로컬 환경에서 진행한 통합 검색 부하 테스트</p>
+    <p>로컬 환경에서 진행한 통합 검색 부하 테스트</p>
   </div>
 
   <h3>테스트 환경</h3>
   <p>통합 검색 기능을 개선하는 과정에서 V1과 V2의 응답시간 및 처리량을 비교하기 위해 팀 로컬 환경에서 k6로 부하 테스트를 진행했습니다.</p>
-  <p>팀에서 프로젝트 데이터 약 5만 건을 준비했고, 저는 대량 삽입 코드와 검색 부하 시나리오를 작성했습니다.</p>
+  <p>초기 데이터만으로는 검색 성능 차이를 관찰하기 어려워 팀에서 프로젝트 데이터 약 5만 건을 준비했습니다. 저는 JdbcTemplate.batchUpdate()로 1,000건씩 INSERT하도록 대량 삽입 코드를 구현하고 검색 부하 시나리오를 작성했습니다.</p>
   <Metrics
     items={[['프로젝트 데이터', '약 5만 건'], ['비교 부하', '최대 100 VU'], ['비교 실행 시간', '2분 30초']]}
   />
@@ -40,25 +41,31 @@ import Metrics from './Metrics.astro';
     </table>
   </ArticleFigure>
 
+  <Evidence items={[
+    ['readys7-search-v1-100', 'V1 · 평균 1.94초 · 16.19 req/s'],
+    ['readys7-search-v2-100', 'V2 · 평균 3.73ms · 46.68 req/s'],
+  ]} />
   <h3>결과 해석</h3>
   <p>부하 테스트 결과 통합 검색 V1의 평균 응답시간은 <strong>1,940ms</strong>, V2는 <strong>3.73ms</strong>로 측정되었으며, 처리량은 초당 <strong>16.19건에서 46.68건</strong>으로 증가했습니다.</p>
 
-  <h3>추가 부하 테스트</h3>
-  <p>개선된 통합 검색 V2에 더 많은 가상 사용자로 부하를 발생시키고 응답시간과 처리량의 변화를 확인했습니다.</p>
+  <h3>포화지점 탐색 테스트</h3>
+  <p>통합 검색 V1과 V2의 성능 비교를 마친 이후, 개선된 검색 API의 처리 성능이 어느 구간에서 한계에 도달하는지 확인하고자 추가 부하 테스트를 진행했습니다. 최대 VU를 100, 500, 2,000, 5,000으로 단계적으로 확대하며 처리량과 응답시간의 변화를 관찰했습니다.</p>
   <ArticleFigure label="실제 측정 결과" title="통합 검색 V2의 부하 증가에 따른 결과"
-    caption="최대 VU는 가상 사용자 수의 최댓값이며, 처리량(req/s)은 초당 처리한 요청 수입니다.">
+    caption="최대 VU 아래에는 예정 시간을 표시했습니다. 처리량은 부하 증감 구간을 포함한 실행 전체 평균입니다.">
     <table class="load">
       <thead><tr><th scope="col">최대 VU</th><th scope="col">평균 응답시간</th><th scope="col">P95</th><th scope="col">처리량</th></tr></thead>
       <tbody>
-        <tr><th scope="row">100</th><td>3.73ms</td><td>6.39ms</td><td>46.68 req/s</td></tr>
-        <tr><th scope="row">500</th><td>3.31ms</td><td>5.44ms</td><td>249.02 req/s</td></tr>
-        <tr><th scope="row">2,000</th><td>4.73ms</td><td>7.98ms</td><td>995.73 req/s</td></tr>
-        <tr><th scope="row">5,000</th><td>90.64ms</td><td>125.79ms</td><td>약 2,495 req/s</td></tr>
+        <tr><th scope="row">100<small>2분 30초</small></th><td>3.73ms</td><td>6.39ms</td><td>46.68 req/s</td></tr>
+        <tr><th scope="row">500<small>3분</small></th><td>3.31ms</td><td>5.44ms</td><td>249.02 req/s</td></tr>
+        <tr><th scope="row">2,000<small>2분 30초</small></th><td>4.73ms</td><td>7.98ms</td><td>995.73 req/s</td></tr>
+        <tr><th scope="row">5,000<small>18분</small></th><td>90.64ms</td><td>125.79ms</td><td>2,495.27 req/s</td></tr>
       </tbody>
     </table>
   </ArticleFigure>
-  <p>최대 <span class="term">5,000 VU</span> 실험에서는 18분 동안 약 269만 건의 요청을 처리했으며 HTTP 요청 실패율은 0%였습니다.</p>
-  <p>부하 증가에 따라 처리량이 증가했지만, 최대 <span class="term">5,000 VU</span>에서는 평균 응답시간이 90.64ms, 최대 응답시간이 <strong class="term">약 30.39초</strong>까지 증가했습니다.</p>
+  <p>최대 2,000 VU까지는 평균 응답시간이 약 5ms 이내로 유지되었지만, 최대 5,000 VU에서는 평균 응답시간이 90.64ms, P95가 125.79ms로 증가했습니다. 실행 전체 평균 처리량은 부하 규모에 따라 증가했지만, 최대 5,000 VU 테스트 진행 중에는 초당 요청 처리량이 감소하는 구간도 관찰했습니다.</p>
+  <p>이 실행에서 전체 HTTP 요청은 2,697,115건, HTTP 요청 실패율은 0%였으며 최대 응답시간은 <strong class="term">30.39초</strong>였습니다.</p>
+  <Evidence items={[['readys7-search-v2-5000', 'V2 · 최대 5,000 VU · P95 125.79ms, 최장 30.39초']]} />
+  <p>당시에는 교육 과정에서 대여받은 노트북 한 대로 Docker 기반 애플리케이션과 부하 생성 도구인 k6를 함께 실행하고 있었습니다. CPU 사용량이 높아지고 시스템 지연이 심해져 5,000 VU를 초과하는 부하 테스트는 진행하지 못했습니다.</p>
 </section>
 
 <style>
@@ -80,6 +87,7 @@ import Metrics from './Metrics.astro';
     .highlights :global(dl div) { display: block; }
     .highlights :global(dd) { font-size: 1.14rem; }
   }
+  .load small { display: block; color: var(--muted); font-weight: 400; white-space: normal; }
   @container (max-width: 23rem) {
     .benchmark .load :is(th, td) { font-size: 0.8rem; padding-inline: 0.15rem; }
     .load tbody th { white-space: nowrap; }

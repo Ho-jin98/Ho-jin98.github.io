@@ -1,0 +1,107 @@
+---
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  wide?: boolean;
+  items: [file: string, caption: string][];
+}
+
+const files = import.meta.glob<ImageMetadata>('../../assets/evidence/*.webp', {
+  eager: true, import: 'default',
+});
+const captures = Astro.props.items.map(([file, caption]) => {
+  const image = files[`../../assets/evidence/${file}.webp`];
+  if (!image) throw new Error(`캡처 파일 누락: ${file}`);
+  return { image, caption };
+});
+// Use a shared frame close to the group's natural proportions.
+const ratio = captures.reduce((sum, { image }) => sum + image.width / image.height, 0) / captures.length;
+---
+
+<div class:list={["captures", { wide: Astro.props.wide }]} style={{ '--frame-ratio': ratio }}>
+  {captures.map(({ image, caption }) => (
+    <figure style={{ '--image-ratio': image.width / image.height }}>
+      <button type="button" aria-haspopup="dialog" aria-label={caption + ' 확대'}>
+        <img src={image.src} width={image.width} height={image.height} alt={caption} loading="lazy" decoding="async" />
+      </button>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  ))}
+  <dialog aria-label="캡처 확대">
+    <header>
+      <strong></strong>
+      <button type="button" data-zoom aria-pressed="false">더 확대</button>
+      <button type="button" data-close autofocus>닫기</button>
+    </header>
+    <div class="viewport" tabindex="0" role="region" aria-label="확대 이미지"></div>
+  </dialog>
+</div>
+
+<script>
+  for (const group of document.querySelectorAll('.captures')) {
+    const dialog = group.querySelector('dialog')!;
+    const viewport = dialog.querySelector<HTMLElement>('.viewport')!;
+    const zoom = dialog.querySelector<HTMLButtonElement>('[data-zoom]')!;
+    for (const trigger of group.querySelectorAll<HTMLButtonElement>('figure button')) {
+      trigger.addEventListener('click', () => {
+        const image = trigger.querySelector('img')!;
+        trigger.focus({ preventScroll: true });
+        dialog.querySelector('strong')!.textContent = image.alt;
+        viewport.replaceChildren(image.cloneNode());
+        dialog.showModal();
+      });
+    }
+    zoom.addEventListener('click', () => {
+      const expanded = viewport.classList.toggle('original');
+      zoom.setAttribute('aria-pressed', String(expanded));
+      zoom.textContent = expanded ? '화면 맞춤' : '더 확대';
+      viewport.focus();
+    });
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      viewport.replaceChildren();
+      viewport.classList.remove('original');
+      zoom.setAttribute('aria-pressed', 'false');
+      zoom.textContent = '더 확대';
+    });
+  }
+</script>
+
+<style>
+  .captures {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin-block: 1.4rem;
+  }
+  .wide { grid-template-columns: 1fr; }
+  .wide figure { width: 100%; }
+  figure { min-width: 0; margin: 0 auto; width: min(100%, 32rem); }
+  button { border: 0; background: transparent; cursor: pointer; border-radius: var(--node-radius); }
+  figure button { display: block; width: 100%; padding: 0; cursor: zoom-in; }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: var(--frame-ratio); max-height: 12rem; object-fit: contain; background: #101114; border-radius: var(--node-radius); }
+  figure:only-of-type img { max-height: 21rem; }
+  figcaption { margin-top: 0.45rem; color: var(--muted); font-size: 0.88rem; }
+  :global(html:has(.captures dialog[open])) { overflow: hidden; }
+  dialog { margin: auto; padding: 0; border: 0; border-radius: var(--figure-radius); width: min(94vw, 90rem); max-width: none; background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: rgb(15 23 42 / 80%); }
+  header { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem; font-size: 0.94rem; }
+  strong { flex: 1; }
+  header button { color: var(--accent-dark); min-height: 44px; padding: 0.5rem; white-space: nowrap; }
+  .viewport { overflow: auto; max-height: 72dvh; background: #101114; }
+  .viewport :global(img) { display: block; width: 100%; height: auto; max-height: 72dvh; object-fit: contain; }
+  .original :global(img) { width: auto; min-width: 150%; max-width: none; max-height: none; }
+  :focus-visible { outline: 3px solid var(--accent-light); outline-offset: 2px; }
+  .viewport:focus-visible { outline-offset: -3px; }
+  @container (width < 31rem) {
+    figure img { aspect-ratio: var(--image-ratio); }
+  }
+  @media (max-width: 35rem) {
+    header { flex-wrap: wrap; }
+    strong { flex-basis: 100%; }
+  }
+</style>

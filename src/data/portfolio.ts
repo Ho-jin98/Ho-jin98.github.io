@@ -21,7 +21,7 @@ export const projects = [
     team: '팀 프로젝트',
     description: '그룹 매칭의 인증 및 완료 정책, 노쇼 예정 상태 도입과 책임비 정산 시점 분리, 서비스 구조 개선',
     participants: '5인',
-    experienceCount: 8,
+    experienceCount: 9,
     href: '/work/hankkipot',
     github: 'https://github.com/Team3-Final-Project-SNS/Final-project',
   },

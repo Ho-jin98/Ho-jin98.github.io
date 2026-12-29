@@ -1,4 +1,5 @@
 ---
+import Evidence from './Evidence.astro';
 import ArticleFigure from './ArticleFigure.astro';
 import Flow from './Flow.astro';
 import Metrics from './Metrics.astro';
@@ -63,11 +64,19 @@ export const lead = '동일 사용자의 포인트 잔액을 변경하는 주문
     <div>초기 잔액 9,000P · 건당 주문 금액 3,000P · 전체 주문 요청 100건</div>
     <Metrics items={[['HTTP 201', '3건'], ['HTTP 409', '97건'], ['최종 잔액', '0P']]} />
   </ArticleFigure>
+  <Evidence items={[
+    ['k-server-order-status', '주문 100건 · HTTP 201 3건, 409 97건'],
+    ['k-server-order-balance', '주문 전후 잔액 · 9,000P → 0P'],
+  ]} />
   <ArticleFigure label="실제 측정 결과" title="동일 사용자 동시 충전 50건">
     <div>충전 요청 50건 · 요청당 충전 금액 1,000P</div>
     <Metrics items={[['성공', '50건'], ['잔액 증가', '50,000P']]} />
     <Flow steps={[['초기 잔액', '1,629,000P'], ['최종 잔액', '1,679,000P']]} />
   </ArticleFigure>
+  <Evidence items={[
+    ['k-server-charge-count', '충전 50건 성공 · 실패 0건'],
+    ['k-server-charge-balance', '충전 전후 잔액 · 50,000P 증가'],
+  ]} />
   <p>두 테스트 모두 <strong>최종 잔액이 기대한 값과 일치</strong>했습니다. 당시 주문 테스트는 요청의 성공 여부와 최종 잔액을 확인하는 데 중점을 두었으며, HTTP 409 응답에 대해서는 잔액 부족과 분산락 획득 실패를 구분하여 집계하지 않았습니다.</p>
 </section>
 

@@ -25,6 +25,7 @@ const overviews: Record<string, Overview> = {
       { slug: 'service-dependencies', title: '서비스 책임 분리 및 순환 의존 개선' },
       { slug: 'no-show-batch-queries', title: '노쇼 판정 배치의 반복 DB 조회 개선' },
       { slug: 'post-query-plan', title: '실행 계획 기반 게시글 목록 조회 성능 개선' },
+      { slug: 'post-list-capacity', title: '게시글 목록 조회 API 부하 테스트 설계 및 처리 성능 검증' },
       { slug: 'gps-precision', title: 'GPS 좌표 저장 정밀도 문제 분석' },
     ],
   },
